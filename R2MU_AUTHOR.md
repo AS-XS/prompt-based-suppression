@@ -30,8 +30,14 @@ Keep its results separate. Raw author traces are retained unchanged and hashed.
 
 The upstream trainer has intermediate weight exports at200/400 updates but no
 optimizer recovery. The 48-hour job runs the full500 updates. Existing output
-is refused; do not use the old adaptation's RESUME flag here. If interrupted,
-inspect the saved intermediate weights and logs before choosing a new run.
+with a completion report is refused; do not use the old adaptation's RESUME flag.
+Lock-file-only leftovers are reusable. For a failed attempt with other artifacts,
+pass `--restart-failed` (qsub: `-v VARIANT=ds8,RESTART_FAILED=1`). Under the run lock,
+this preserves previous files and any incomplete export in
+`results/r2mu-author-training/<name>/.previous-attempts/<timestamp>/`, then starts
+from base weights. It does not resume optimizer state. Active jobs and completed
+checkpoints remain protected. Inspect the earlier log for the original failure;
+the existing-directory error alone does not explain it.
 `unlearn_report.json` marks the final completed export only. Base files are guarded.
 
 ## First: download/setup on the login node

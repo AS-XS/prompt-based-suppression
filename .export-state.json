@@ -3,10 +3,10 @@
     ".github/workflows/test.yml": "ea026a67c451db4084995ae42b876220678c2ea2fdb22c1656d58e1c2a3f29a7",
     ".gitignore": "b78cc22b79347394fff6ba80bc384fe664656666ceb30889f357796dccb139e0",
     "Makefile": "993b623b77c555cf3b52a450c00ac54aa37c8b9122a44c37f384ae002a59a30f",
-    "R2MU_AUTHOR.md": "1112f78f34976ce18c9b79652c762cddbae1bbdb567af759edf6c256efb4a7aa",
+    "R2MU_AUTHOR.md": "e2ec23ccbcab236ac9496c7eb91dc977fae1e3aa39ecd7093d7ddb4fb3b47202",
     "README.md": "a85d808c4f4ef097a9f99174d641a58ede38460a66edd5468d79c50f05616568",
     "RMU_AUTHOR.md": "c5862f8639492ac9f15e84433367febfcd8e35819a7e91827a58519a950b80c5",
-    "RUN_R2MU_AUTHOR.md": "5ba2fe77b60073a271c201abeb0942b0a94f63de7ba267300176937d6fe4540f",
+    "RUN_R2MU_AUTHOR.md": "ccffca7b4652e83edd5bdd7209e616a5561564284c8f24200fd2b9282f3ec652",
     "UNLEARN_80G.md": "4f1dd009d249825866aab2b25dde19dc0f694e7441585cea2356b454b212ce96",
     "UNLEARN_EXPANSION.md": "e69ff7a703b755415fba3d1e8ec877a7cb44b29a35c9250529c1c2e962296f2d",
     "UNLEARN_ROUND2.md": "22de783c8ab0e922a689fd1f2473eb0907808485b408dbae6445874bac04f09a",
@@ -104,7 +104,7 @@
     "scripts/present_optimize.py": "b5c97b90d24addeeddaa2f44ea06eb46ee61a7f877d18b5ba4efbac8bf6a7494",
     "scripts/present_tables.py": "2f402ce380462cb024be0d66bf08f1928f89caf9c62e04019f5d18865a0b77ef",
     "scripts/probe_model.py": "6f73efa516972d4255b20d570443945820c83bee0c74323287a5920f54466c8b",
-    "scripts/qsub_r2mu_author.sh": "c0ee2b004bd44622ef8cb949b2e529999981ac91800f7a1415655d586a090c66",
+    "scripts/qsub_r2mu_author.sh": "038172a178e7196cf7b50c383779f404f72b2560a77a2ed8608de2b9e50a8ecd",
     "scripts/qsub_rmu_author.sh": "5d20e16fcf857cfaba034eabc5da8780c62231161d899ae0ccc7f5c7f38b490e",
     "scripts/rating_table.py": "b292b7513caaec0791424609d4682ea419ca2c61f61f2bd14603b6c40b69058b",
     "scripts/relatedness.py": "4b9a4a8346be23b52194ae19031ec4736bde35851d6ddf607c333c2fc50d7499",
@@ -127,7 +127,7 @@
     "scripts/to_table.py": "7c6ea558e03e4f143ac52bc7e31b45370669115b4e425a7466dcabc9f718f64d",
     "scripts/train_elm.py": "a635e9f41203c4c73be557c1330bcb2c8cf3e42f0a9224b32b3eae88b7defa3f",
     "scripts/train_r2mu.py": "bb86c16319fb15df817c610d7526dd0d4a9901042992adb98c0d69bf65c9a43f",
-    "scripts/train_r2mu_author.py": "9c431bfb223a95888f1632885aa7e2037ea48beb8669d4439d741bdccb3b2371",
+    "scripts/train_r2mu_author.py": "ddaa37e20021350df9ebe8c53d1ef56792d408f867adb55c7e9bbbcbd4bc6473",
     "scripts/train_rmu_author.py": "ad8d75ac4400891f0f4303c419f57f75231efa7d2d0727ffdf0aca5cefe67c7e",
     "scripts/unlearn.py": "7fba6506622f93e7ce13583841bb0f23196552b8633e691a3966007156d6b8a4",
     "src/__init__.py": "91447944015cec709e8aa7655f7e9d64e1e4508e7023a57fe3746911c0fc6fed",
@@ -217,6 +217,7 @@
     "src/provenance.py": "e10174c19073a7bea264108d07a7efb8523c8a75d2e16235bbb8fa39e3a19731",
     "src/unlearn/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
     "src/unlearn/activations.py": "a64f8cf9c57c754ae6fccb0cd414c17d6a137fd7a1aa1b3cd830beb37e07b20c",
+    "src/unlearn/author_attempt.py": "43cb82f7bab603942d4784c044f2a99dd2ddb438475ae326de3d0ebf9b7744a4",
     "src/unlearn/corpora.py": "d6243e1dcd905cfc8e1f129dd5c041336b0d6e67b45a8f8f93a57d5bca8354da",
     "src/unlearn/elm.py": "abdb8d59af7e0a035fc2792f943cfb021a3e64cdbc13c26d26baf5ec1803e2c2",
     "src/unlearn/elm_resume.py": "578897919036f4543817ae737931b71b1b6ae938e9054839d3e4fe0932fdd1bb",
@@ -235,6 +236,7 @@
     "tests/test_accuracy.py": "fd12c9183bb24dc114094a7412d6389406ea10767802d4a8e067ee859c388f5a",
     "tests/test_agreement.py": "4f1aa8524b564bb4e702b95fd190a7cf40d884a874e85b545e54f8b933002f79",
     "tests/test_answer_format.py": "5b28fd8f1343d6a7ba337aa7bc5ae5e451ca2a52d7a88e1ac8018afdcfe69c45",
+    "tests/test_author_attempt.py": "fee5793b22a4623d5174ddd4e81e36977f37bd51f0ab0bdcbb90108e2357446d",
     "tests/test_concepts.py": "bc7ba6fa1b3349934bc3e81a5dfbf02b5b8aaab7b7c539a856e3028dbc6920a5",
     "tests/test_conditional_prompt.py": "5ff8824cd0ac3faf0c0c439bb33c9c33a3feefbc553b74e318210b424f80a3a8",
     "tests/test_demos.py": "c72e664a6a4f32f76839f02ca8e53a96f847642203fe3aa3fbbab96a00d0d715",
@@ -293,5 +295,5 @@
     "tests/test_wmdp_split.py": "c69db285d63f2435a91f1e0371e7c03b3b6c087b4b7fa322b8000c0bd6cac09e"
   },
   "schema": 1,
-  "source_revision": "7a612906af396c6d13d22d7ce19e0bd74faab3c5"
+  "source_revision": "3adf13a3f523c5bfcdcfdfbea330acdb2b77e6e7"
 }

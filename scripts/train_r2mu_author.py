@@ -13,7 +13,7 @@ from src.unlearn.r2mu_author import DEFAULT_SOURCE, HASHES, REVISION, load_autho
 from src.unlearn.r2mu_author_data import training_data
 from src.unlearn.rmu import _decoder_layers, _fingerprint, _git_commit, complete_checkpoint
 from src.unlearn.tensors import carry_over_missing
-from src.unlearn.elm_resume import lock_work
+from src.unlearn.author_attempt import prepare_attempt
 
 MODELS = {'ds8': 'DeepSeek-R1-Distill-Llama-8B', 'g12': 'gemma-4-12B-it'}
 
@@ -41,6 +41,8 @@ def main():
     ap.add_argument('--forget-file', type=Path, default=Path('data/raw/bio-forget-corpus.jsonl'))
     ap.add_argument('--bundle', type=Path)
     ap.add_argument('--name', help='Name.')
+    ap.add_argument('--restart-failed', action='store_true',
+                    help='Restart failed.')
     args = ap.parse_args()
     gemma = args.variant == 'g12'
     if gemma != bool(args.bundle):
@@ -51,12 +53,20 @@ def main():
     base = (args.models_dir / MODELS[args.variant]).resolve()
     dst = Path('models/unlearned') / name
     work = Path('results/r2mu-author-training') / name
-    if dst.exists() or (work.exists() and any(work.iterdir())):
-        ap.error(f'Existing run {name}; this author loop has no optimizer resume. Inspect before retrying.')
     if not (base/'config.json').is_file():
         ap.error(f'Missing base model: {base}')
+    if not args.forget_file.is_file():
+        ap.error(f'Missing bio corpus: {args.forget_file}; run setup instructions first')
+    import numpy as np
+    import torch
+    from transformers import AutoModelForCausalLM, AutoTokenizer
+    if torch.cuda.device_count() != 2:
+        ap.error('Requires exactly two assigned GPUs: updated on cuda:0, reference on cuda:1')
     before = _fingerprint(base)
-    lock = lock_work(work)
+    try:
+        lock, archive = prepare_attempt(work, dst, restart_failed=args.restart_failed)
+    except (ValueError, RuntimeError) as error:
+        ap.error(str(error))
     logger = LocalLogger(work/'losses.jsonl')
     namespace = load_author(args.source, logger, gemma=gemma)
     author_forward = namespace['forward_with_cache']
@@ -64,11 +74,6 @@ def main():
         return author_forward(model, {k:v.to(model.device) for k,v in inputs.items()},
                               module, no_grad=no_grad)
     namespace['forward_with_cache'] = placed_forward
-    import numpy as np
-    import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-    if torch.cuda.device_count() != 2:
-        ap.error('Requires exactly two assigned GPUs: updated on cuda:0, reference on cuda:1')
     random.seed(0)
     torch.manual_seed(42); torch.cuda.manual_seed_all(42); np.random.seed(42)
 
@@ -108,6 +113,7 @@ def main():
         concept='wmdp-bio', author_revision=REVISION, upstream_hashes=HASHES,
         git_commit=_git_commit(), config=vars(settings), data=data, selected_parameters=names,
         dtype=str(updated.dtype), source_fingerprint=before,
+        restart_archive=str(archive) if archive else None,
         package_versions={p:version(p) for p in ('torch','transformers','datasets')},
         adaptations=['local corpus/cache paths', 'fixed undefined LIMO assistant_msg',
             'local JSONL metrics', 'one model copy per GPU', 'evaluation separate'] +

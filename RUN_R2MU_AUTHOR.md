@@ -175,9 +175,20 @@ unlearning. Finite losses and a final export alone also do not establish unlearn
 
 The author loop saves intermediate weights at 200 and 400 updates, but has **no
 optimizer resume**. A scheduler kill can leave intermediate weights without a final
-report. Inspect those artifacts before restarting. Existing run directories are
-refused; an explicitly chosen fresh retry can use `--name r2mu-author-ds8-bio-retry1`.
-Use that name in later generation commands too. No existing outputs are overwritten.
+report. A leftover lock file alone no longer blocks retries. For a failed attempt
+with other files, use an explicit restart after inspecting the original error:
+
+```bash
+HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python scripts/train_r2mu_author.py --variant ds8 --models-dir models --restart-failed
+```
+
+With the SCC wrapper, add `RESTART_FAILED=1` to `qsub -v VARIANT=ds8`.
+This archives previous work and incomplete exports under
+`results/r2mu-author-training/<name>/.previous-attempts/<timestamp>/` and starts
+from base weights, not saved optimizer state. A held training lock or completed
+`unlearn_report.json` prevents restarting. The output name stays the same, so the
+generation commands below still apply. Alternatively use a fresh `--name` and
+use that name in later generation commands too. No prior artifacts are deleted.
 
 ## 4. DeepSeek: generation and validation
 

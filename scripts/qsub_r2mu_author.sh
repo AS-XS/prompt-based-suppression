@@ -38,6 +38,7 @@ elif [ "${MODE:-train}" = train ]; then
         args+=(--bundle data/processed/r2mu-author-training/g12-bio)
     fi
     if [ -n "${NAME:-}" ]; then args+=(--name "$NAME"); fi
+    if [ "${RESTART_FAILED:-0}" = 1 ]; then args+=(--restart-failed); fi
     python scripts/train_r2mu_author.py "${args[@]}"
 else
     echo 'MODE must be train or traces' >&2
