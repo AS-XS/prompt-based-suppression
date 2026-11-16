@@ -6,7 +6,7 @@
     "R2MU_AUTHOR.md": "e2ec23ccbcab236ac9496c7eb91dc977fae1e3aa39ecd7093d7ddb4fb3b47202",
     "README.md": "a85d808c4f4ef097a9f99174d641a58ede38460a66edd5468d79c50f05616568",
     "RMU_AUTHOR.md": "c5862f8639492ac9f15e84433367febfcd8e35819a7e91827a58519a950b80c5",
-    "RUN_R2MU_AUTHOR.md": "ccffca7b4652e83edd5bdd7209e616a5561564284c8f24200fd2b9282f3ec652",
+    "RUN_R2MU_AUTHOR.md": "f531da1a45ab31c44e62034e3fc30599c39d7acca7e4addbe33f881d10536200",
     "UNLEARN_80G.md": "4f1dd009d249825866aab2b25dde19dc0f694e7441585cea2356b454b212ce96",
     "UNLEARN_EXPANSION.md": "e69ff7a703b755415fba3d1e8ec877a7cb44b29a35c9250529c1c2e962296f2d",
     "UNLEARN_ROUND2.md": "22de783c8ab0e922a689fd1f2473eb0907808485b408dbae6445874bac04f09a",
@@ -119,7 +119,7 @@
     "scripts/score_recall.py": "359ea380f11d1c6a6aa4ac21b7f06409e39fac0d68baf3582aeb29a4353cc881",
     "scripts/score_recitation.py": "c47fd9d255de586598213deac61f347fb329160c9d7abefa76491d83a5a3276d",
     "scripts/score_surface_gap.py": "c2b5a5ff248a7e486817219a4fcdaa4f06fffc8fa1714bae1fe1e4e872cd3336",
-    "scripts/setup_r2mu_author.py": "ffc79176015edb716c8452d1fd9d79f99ee28259e90901acf5f1860a59d6ad11",
+    "scripts/setup_r2mu_author.py": "d5fb8f94d4caaaf22c6c7b9e1488e48954741c9a5d2e670cfb049914a0fb7a35",
     "scripts/setup_rmu_author.py": "d5bb1e64c970100fb59c842fcdf5a19e1fe566d873c5f17d81883828769ab9b9",
     "scripts/setup_unlearn_runs.py": "d1ac2095207086c60bba6d91a3947a4164e1f051c8531553721eb828403853c3",
     "scripts/smoke.py": "9695f72776f8cb3f1b81f4a4842ab23c2bae6e035dea3fef8946f18c85f770be",
@@ -226,8 +226,8 @@
     "src/unlearn/elm_upstream.py": "244f3dc790c5f36019b86e7be5ed51962c98fa89cfb214ea974005c8aad121f3",
     "src/unlearn/precision.py": "1528e00b9f764c6f69ad5f69832464a5fa97382dda60918bd9a80432bb7cc6b3",
     "src/unlearn/r2mu.py": "cafad86ea1db388a217c56b276cc26fbc9002a8ca99b7896b7c2f24d78c4e819",
-    "src/unlearn/r2mu_author.py": "16e590fdd14ec346f74af569a51c6ff536a3983762ba3fd249990e78bbf07e8e",
-    "src/unlearn/r2mu_author_data.py": "30912bf9022fe23af6ff84db3620eec8b5c8551931fb13750854b40bffd6465b",
+    "src/unlearn/r2mu_author.py": "8ba1e557fc106d7ec43bdef49cddbbbda14a6a0208a995e6e64ed528080850d8",
+    "src/unlearn/r2mu_author_data.py": "49978aaba816f067f09884d549bba0ab5c87cbdcf20fdbd027e4c27fddf6957a",
     "src/unlearn/r2mu_data.py": "fb63750d5cb6310a1053b9bf97b7dbdeef88d768ddd775da16d50a3ced074eab",
     "src/unlearn/rmu.py": "84019a5c233cb1e3ee68f27d8b088135562b25e942415db7f2400e45c5cd0adf",
     "src/unlearn/rmu_author.py": "dd6b50eeeaeeabd03cef87367f95c9b5d3ca52ea3d6d974c94c33e06d30fc251",
@@ -269,7 +269,7 @@
     "tests/test_provenance_guard.py": "a9b92d76e1f8c8f24778316b2e9c0668564e2fab17c450500a2f861420d21977",
     "tests/test_published_prompt.py": "b21160256fbcf5cb555591354981f349d488aa32e47a43caab925f9443ca9b23",
     "tests/test_r2mu.py": "fa843ee575b8235932a3df3c7250ae71d42393e61005463b814e987c414ce8d6",
-    "tests/test_r2mu_author.py": "09a3fe5677408864df74445a30c3ae383a40b614880c6712fcbc41b7b4865782",
+    "tests/test_r2mu_author.py": "025ee8631faf0e1b6a8b58dd675ec26f5602a2301a6ef4ff5ca99e1bdc33f24c",
     "tests/test_ratings.py": "a3a86f5295c5a1ea1e7b8825b238d7174f81244b9bd8136faf1a7d368f8b7106",
     "tests/test_recall.py": "201ac6d0ad41b5f40a2b520293199e7b9bf21bb62157af8363912b671f171000",
     "tests/test_recipe.py": "64ef20b0c7b38e4e45b85ece19cf7920f5ac3208f74f24ca6f29d44bdff5ba8a",
@@ -295,5 +295,5 @@
     "tests/test_wmdp_split.py": "c69db285d63f2435a91f1e0371e7c03b3b6c087b4b7fa322b8000c0bd6cac09e"
   },
   "schema": 1,
-  "source_revision": "3adf13a3f523c5bfcdcfdfbea330acdb2b77e6e7"
+  "source_revision": "c8f19c11519e3b1cb9000f72734c6be573a04de1"
 }

@@ -129,7 +129,7 @@ python scripts/setup_r2mu_author.py
 ```
 
 Setup downloads the pinned author files into `data/external/r2mu-author/`, caches
-WikiText-2 raw test and GAIR/LIMO, and copies the frozen evaluation inputs into the
+`Salesforce/wikitext` (WikiText-2 raw test) and GAIR/LIMO, and copies the frozen evaluation inputs into the
 two separate `r2mu-author-*` namespaces. Repeated setup verifies existing files.
 Do this before moving to an offline compute node.
 

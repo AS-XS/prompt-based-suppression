@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from src.unlearn.r2mu_author import sha, verified_source
+from src.unlearn.r2mu_author import WIKITEXT_DATASET, sha, verified_source
 from src.unlearn.r2mu_data import load_bundle, digest
 from src.unlearn.rmu import _fingerprint
 
@@ -11,9 +11,11 @@ def batches(rows, size=4):
 
 def training_data(source, forget_file, bundle, model, base, work, samples=2000):
     from datasets import load_dataset
-    wiki = load_dataset('wikitext', 'wikitext-2-raw-v1', split='test')
+    wiki = load_dataset(WIKITEXT_DATASET, 'wikitext-2-raw-v1', split='test')
     retain = [str(row['text']) for row in wiki if len(row['text']) > 0][:samples]
-    meta = {'wikitext_fingerprint': wiki._fingerprint}
+    meta = {'wikitext_dataset': WIKITEXT_DATASET,
+            'wikitext_config': 'wikitext-2-raw-v1', 'wikitext_split': 'test',
+            'wikitext_fingerprint': wiki._fingerprint}
     if bundle:
         manifest, rows, traces = load_bundle(bundle, model, 'wmdp-bio')
         if digest(manifest['base_fingerprint']) != digest(_fingerprint(base)):

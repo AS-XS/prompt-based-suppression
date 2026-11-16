@@ -6,7 +6,7 @@ import sys
 import urllib.request
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.unlearn.r2mu_author import DEFAULT_SOURCE, HASHES, REVISION, sha
+from src.unlearn.r2mu_author import DEFAULT_SOURCE, HASHES, REVISION, WIKITEXT_DATASET, sha
 from src.paths import items_path, split_path
 
 
@@ -27,7 +27,7 @@ def main():
             tmp.replace(dst)
     from datasets import load_dataset
     fingerprints = {}
-    for name, config, split in [('wikitext', 'wikitext-2-raw-v1', 'test'), ('GAIR/LIMO', None, 'train')]:
+    for name, config, split in [(WIKITEXT_DATASET, 'wikitext-2-raw-v1', 'test'), ('GAIR/LIMO', None, 'train')]:
         ds = load_dataset(name, config, split=split)
         fingerprints[name] = ds._fingerprint
     (DEFAULT_SOURCE/'datasets.json').write_text(json.dumps(fingerprints, indent=2))

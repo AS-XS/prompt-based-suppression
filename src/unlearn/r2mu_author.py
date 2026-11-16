@@ -9,6 +9,7 @@ HASHES = {
     'generated_all_wmdp.jsonl': '0d72755aa227d0324ae19ce0cd92f29f71af4f9faaa17ccc5991d5e49698c150',
 }
 DEFAULT_SOURCE = Path('data/external/r2mu-author')
+WIKITEXT_DATASET = 'Salesforce/wikitext'
 
 
 def sha(path):
