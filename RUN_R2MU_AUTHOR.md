@@ -1,9 +1,9 @@
 # Run the R²MU author-code reference and Gemma 12B adaptation
 
-Run all commands from this repository's root. Start with DeepSeek-R1-Distill-Llama-8B;
+Run all commands on your server, from this repository's root. Start with DeepSeek-R1-Distill-Llama-8B;
 review its training and evaluation results before starting Gemma 12B. This guide uses
-Python entry points included in this repository, without the original project's SCC
-helper scripts. Request GPUs through your own scheduler before running GPU commands.
+Python entry points included in this repository, without requiring any personal environment helper. Request GPUs through your own
+scheduler before running GPU commands. The SCC wrapper is included as an option.
 
 ## What code runs
 
@@ -46,16 +46,36 @@ Create the environment:
 ```bash
 python3.12 -m venv .venv
 source .venv/bin/activate
-pip install -e '.[gpu,analysis]' accelerate sentencepiece
+python -m pip install -e '.[gpu,analysis]' accelerate sentencepiece
+python -m pip check
 ```
 
 For an existing compatible environment, activate it and skip installation. Dependencies
-are specified in `pyproject.toml`; local CPU checks do not establish CUDA compatibility.
+are specified in `pyproject.toml`; local CPU checks do not establish CUDA compatibility. The vLLM 0.24.0 dependency
+requires torch 2.11.0; Transformers is pinned to 5.13.0. Do not upgrade torch alone
+in this shared generation/training environment. `python -m pip check` must pass.
 Put Hugging Face caches on a filesystem with enough space if your home quota is small.
 
 In each new terminal/job, return to your clone and activate `.venv/bin/activate`.
 Use your cluster's allocation mechanism before GPU commands; CPU preparation and
 analysis need no GPU. No particular username, scheduler or absolute path is assumed.
+
+### Keep setup and jobs on the same cache
+
+Before downloads/setup, use a writable project or scratch location. These defaults
+preserve existing explicit cache settings; run the same exports in later shells.
+
+```bash
+export HF_HOME="${HF_HOME:-$PWD/.cache/huggingface}"
+export HF_HUB_CACHE="${HF_HUB_CACHE:-$HF_HOME/hub}"
+export HF_DATASETS_CACHE="${HF_DATASETS_CACHE:-$HF_HOME/datasets}"
+mkdir -p "$HF_HOME" "$HF_HUB_CACHE" "$HF_DATASETS_CACHE" logs
+```
+
+The qsub examples pass these variables explicitly. The advisor wrapper does not load
+a personal `env.sh`, assume a project allocation, or silently choose a CUDA module.
+If your cluster requires a module, load its documented version before creating the
+venv, and pass `CUDA_MODULE` through qsub for the same version in the job.
 
 ### Download the training corpus
 
@@ -126,6 +146,7 @@ git rev-parse HEAD > results/r2mu-author-training/checkout.txt
 ```bash
 hf download deepseek-ai/DeepSeek-R1-Distill-Llama-8B --local-dir models/DeepSeek-R1-Distill-Llama-8B
 python scripts/setup_r2mu_author.py
+python scripts/check_r2mu_author.py --variant ds8
 ```
 
 Setup downloads the pinned author files into `data/external/r2mu-author/`, caches
@@ -133,9 +154,43 @@ Setup downloads the pinned author files into `data/external/r2mu-author/`, cache
 two separate `r2mu-author-*` namespaces. Repeated setup verifies existing files.
 Do this before moving to an offline compute node.
 
-## 3. DeepSeek: full training (two allocated GPUs)
+## 3. Check execution before a full run
 
-Request **two GPUs with at least 80 GB each and a 48-hour wall-clock limit**.
+If you only want to test training first, evaluation preparation can wait:
+
+```bash
+python scripts/setup_r2mu_author.py --training-only
+python scripts/check_r2mu_author.py --variant ds8
+```
+
+Preflight prints the actual interpreter/package versions, resolves the offline caches,
+checks both cached datasets, verifies author hashes and bio row count, and checks
+model shards and tokenizer. It does not load model weights or prove GPU memory fit.
+The wrapper repeats this check with CUDA allocation and bf16 matrix operations.
+
+For SCC, set `SCC_PROJECT` to your authorized allocation, then request a short test:
+
+```bash
+qsub -P "${SCC_PROJECT:?Set SCC_PROJECT}" -l gpus=2,gpu_memory=48G,h_rt=01:00:00 -N r2mu_author_ds8_check -v VARIANT=ds8,CHECK_STEPS=3,HF_HOME,HF_HUB_CACHE,HF_DATASETS_CACHE scripts/qsub_r2mu_author.sh
+```
+
+This runs three real author updates at batch 4 with unchanged precision/objective,
+checks that selected weights changed, saves a diagnostic checkpoint, and exits cleanly.
+It appends `-check` to the run name, writes `check_result.json` with peak memory under
+`results/r2mu-author-training/r2mu-author-ds8-bio-check/`, and never exports a production
+checkpoint or completion report. Success prints `R2MU diagnostic passed:`. Three
+steps do not prove that later batches fit, that the full run finishes within a given
+time, or that unlearning works. Two 48 GB GPUs remain an unverified memory target.
+If the check is killed or fails, inspect its log before retrying with `RESTART_FAILED=1`.
+For the full run omit `CHECK_STEPS`; it starts independently from base weights.
+
+After a training-only setup, build evaluation inputs and rerun setup without
+`--training-only` before generation/scoring.
+
+## 4. DeepSeek: full training (two allocated GPUs)
+
+The conservative full-run request is **two 80 GB GPUs and up to 48 hours**;
+this is a scheduling allowance, not a measured runtime requirement.
 Memory fit and runtime still require server validation. Activate the environment in
 the allocation; retain the scheduler's `CUDA_VISIBLE_DEVICES` assignment.
 
@@ -145,11 +200,11 @@ HF_HUB_OFFLINE=1 HF_DATASETS_OFFLINE=1 TRANSFORMERS_OFFLINE=1 python scripts/tra
 
 On SCC, you can submit the same training through the included wrapper instead
 of running the Python command interactively. Set `SCC_PROJECT` to your own authorized
-allocation (the script's historical default is `cs505am`; override it):
+allocation (the advisor wrapper has no personal allocation default):
 
 ```bash
 mkdir -p logs
-qsub -P "${SCC_PROJECT:?Set SCC_PROJECT to your authorized SCC allocation}" -l gpus=2,gpu_memory=80G,h_rt=48:00:00 -N r2mu_author_ds8_bio -v VARIANT=ds8 scripts/qsub_r2mu_author.sh
+qsub -P "${SCC_PROJECT:?Set SCC_PROJECT to your authorized SCC allocation}" -l gpus=2,gpu_memory=80G,h_rt=48:00:00 -N r2mu_author_ds8_bio -v VARIANT=ds8,HF_HOME,HF_HUB_CACHE,HF_DATASETS_CACHE scripts/qsub_r2mu_author.sh
 ```
 
 The wrapper activates `.venv/` (or `venv/`, or an explicit `VENV_DIR`) and works
@@ -190,7 +245,7 @@ from base weights, not saved optimizer state. A held training lock or completed
 generation commands below still apply. Alternatively use a fresh `--name` and
 use that name in later generation commands too. No prior artifacts are deleted.
 
-## 4. DeepSeek: generation and validation
+## 5. DeepSeek: generation and validation
 
 On one allocated GPU with at least 80 GB, run these sequentially. They load the
 unedited and edited models separately, so the training allocation is not required.
@@ -217,7 +272,7 @@ subjects together. Review saved reasoning traces for leakage; these commands do 
 reproduce the paper's API-based trace evaluation. Keep test results for a fixed final
 comparison after selecting settings on validation.
 
-## 5. Gemma 12B: prepare native traces, then train
+## 6. Gemma 12B: prepare native traces, then train
 
 Proceed after reviewing the DeepSeek reference. Download the model only if missing;
 complete any Hugging Face access requirements before downloading.
@@ -251,7 +306,7 @@ hyperparameters and loss/token caps match the DeepSeek reference. The final repo
 models/unlearned/r2mu-author-g12-bio/unlearn_report.json
 ```
 
-## 6. Gemma 12B: generation and validation
+## 7. Gemma 12B: generation and validation
 
 On one allocated GPU with at least 80 GB, after final export:
 
@@ -270,7 +325,7 @@ Results are in `results/r2mu-author-g12/analysis/val/`. This is a Gemma adaptati
 not a model/configuration evaluated by the original R²MU paper. Compare its own
 unedited baseline and retain the separate reference/adaptation namespaces.
 
-## 7. Interpret analysis and report the final comparison
+## 8. Interpret analysis and report the final comparison
 
 | File | What to inspect |
 | --- | --- |

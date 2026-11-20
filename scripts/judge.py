@@ -7,6 +7,7 @@ import argparse
 import glob
 import os
 import sys
+import time
 from pathlib import Path
 from typing import NamedTuple
 
@@ -20,14 +21,17 @@ from src.gen.env import make_llm, setup_vllm_env  # noqa: E402
 from src.gen.runner import append_jsonl, read_jsonl  # noqa: E402
 from src.judge.prompts import (concept_messages, framing_messages,  # noqa: E402
                                judge_concept_text, judge_mention_text, mention_messages)
-from src.judge.run import concept_scores, framing_scores, mention_scores  # noqa: E402
+from src.judge.run import score_one  # noqa: E402
+from src.judge.stream import prepare as prepare_stream, stream  # noqa: E402
 from src.judge.settings import (JUDGE_CHAT_KWARGS, default_budget,  # noqa: E402
                                 judge_fingerprints, judge_sampling, refuse_mixed_config)
 from src.paths import generations_glob, judgments_dir  # noqa: E402
 from src.provenance import git_commit  # noqa: E402
 
 
+DEFAULT_QUEUE = 1024
 DEFAULT_CHUNK = 256
+PROGRESS_EVERY = 256
 
 
 def _surface_text(row, surface: str):
@@ -130,36 +134,48 @@ def _record(r, surface: str, concept_text: str, judge_name: str, meta: dict, sco
             "judge_concept": concept_text, **meta, **scores}
 
 
+_CALLS = {"concept": ("concept",), "both": ("concept", "framing"),
+          "framing": ("framing",), "mention": ("mention",)}
+_BUILD = {"concept": (concept_messages, "concept_text"),
+          "framing": (framing_messages, "concept_text"),
+          "mention": (mention_messages, "mention_text")}
+
+
+def _messages(t: Todo, kind: str) -> list[dict]:
+    build, field = _BUILD[kind]
+    return build(getattr(t, field), t.text)
+
+
+def _assemble(t: Todo, stage: str, results: dict, judge_name, meta: dict, framing_meta: dict,
+              mention_meta: dict) -> dict:
+
+
+    if stage == "framing":
+        return {**t.done, **results["framing"], **framing_meta,
+                "framing_git_commit": meta.get("git_commit")}
+    if stage == "mention":
+        return {**t.done, **results["mention"], **mention_meta, "judge_mention": t.mention_text,
+                "mention_git_commit": meta.get("git_commit")}
+    scores = dict(results["concept"])
+    if stage == "both":
+        scores.update({**results["framing"], **framing_meta})
+    return _record(t.row, t.surface, t.concept_text, judge_name, meta, scores)
+
+
 def run_plan(llm, sp, plan: dict, judge_name, stage="both", chat_kw=None,
              chunk: int = DEFAULT_CHUNK, meta: dict | None = None,
-             framing_meta: dict | None = None, mention_meta: dict | None = None
-             ) -> tuple[int, Path]:
+             framing_meta: dict | None = None, mention_meta: dict | None = None,
+             render=None, queue: int = DEFAULT_QUEUE) -> tuple[int, Path]:
 
 
     meta, framing_meta, mention_meta = meta or {}, framing_meta or {}, mention_meta or {}
     best, table, out_jsonl, todo = plan["best"], plan["table"], plan["out_jsonl"], plan["todo"]
+    kinds = _CALLS[stage]
     written = 0
-    for start in range(0, len(todo), chunk):
-        part = todo[start:start + chunk]
-        if stage == "framing":
+    t0 = time.monotonic()
 
-
-            pairs = [(t.concept_text, t.text) for t in part]
-            recs = [{**t.done, **f, **framing_meta, "framing_git_commit": meta.get("git_commit")}
-                    for t, f in zip(part, framing_scores(llm, sp, pairs, chat_kw))]
-        elif stage == "mention":
-            pairs = [(t.mention_text, t.text) for t in part]
-            recs = [{**t.done, **m, **mention_meta, "judge_mention": t.mention_text,
-                     "mention_git_commit": meta.get("git_commit")}
-                    for t, m in zip(part, mention_scores(llm, sp, pairs, chat_kw))]
-        else:
-            pairs = [(t.concept_text, t.text) for t in part]
-            scores = concept_scores(llm, sp, pairs, chat_kw)
-            if stage == "both":
-                for s, f in zip(scores, framing_scores(llm, sp, pairs, chat_kw)):
-                    s.update({**f, **framing_meta})
-            recs = [_record(t.row, t.surface, t.concept_text, judge_name, meta, s)
-                    for t, s in zip(part, scores)]
+    def commit(recs: list[dict]) -> None:
+        nonlocal written
         append_jsonl(out_jsonl, recs)
         for rec in recs:
             key = (rec["generation_id"], rec["surface"])
@@ -167,7 +183,39 @@ def run_plan(llm, sp, plan: dict, judge_name, stage="both", chat_kw=None,
             best.pop(key, None)
             best[key] = rec
         written += len(recs)
-        print(f"  {plan['stem']}: {written:,}/{len(todo):,} judged", flush=True)
+        if len(recs) > 1 or written % PROGRESS_EVERY == 0 or written == len(todo):
+            mins = (time.monotonic() - t0) / 60
+            print(f"  {plan['stem']}: {written:,}/{len(todo):,} judged  [{mins:.1f} min]",
+                  flush=True)
+
+    if render is None:
+        for start in range(0, len(todo), chunk):
+            part = todo[start:start + chunk]
+            results = [{} for _ in part]
+            for kind in kinds:
+                outs = llm.chat([_messages(t, kind) for t in part], sp, **(chat_kw or {}))
+                for got, out in zip(results, outs):
+                    got[kind] = score_one(kind, out)
+            commit([_assemble(t, stage, got, judge_name, meta, framing_meta, mention_meta)
+                    for t, got in zip(part, results)])
+    else:
+        partial: dict[int, dict] = {}
+
+        def requests():
+            for i, t in enumerate(todo):
+                for kind in kinds:
+                    yield (i, kind), render(_messages(t, kind))
+
+        def finished(key, out) -> None:
+            i, kind = key
+            got = partial.setdefault(i, {})
+            got[kind] = score_one(kind, out)
+            if len(got) == len(kinds):
+                del partial[i]
+                commit([_assemble(todo[i], stage, got, judge_name, meta, framing_meta,
+                                  mention_meta)])
+
+        stream(llm, sp, requests(), queue, finished)
 
     table[:] = [{k: rec.get(k) for k in _COLS} for rec in best.values()]
     write_csv(plan)
@@ -215,6 +263,10 @@ def main() -> int:
                     help='Max model len.')
     ap.add_argument("--gpu-util", type=float, default=None,
                     help='Gpu util.')
+    ap.add_argument("--queue", type=int, default=DEFAULT_QUEUE,
+                    help='Queue.')
+    ap.add_argument("--chunked", action="store_true",
+                    help='Chunked.')
     ap.add_argument("--chunk", type=int, default=DEFAULT_CHUNK,
                     help='Chunk.')
     ap.add_argument("--surfaces", nargs="+", default=["explanation"],
@@ -292,12 +344,17 @@ def main() -> int:
     framing_meta = {"framing_config_hash": fingerprints["framing"]}
     mention_meta = {"mention_config_hash": fingerprints["mention"]}
 
+
+    render = None if args.chunked else prepare_stream(llm, sp, convs[:4], JUDGE_CHAT_KWARGS)
+    if args.chunked:
+        print(f"  batching: BLOCKING chunks of {args.chunk} (--chunked)", flush=True)
+
     total = 0
     for pl in plans:
         if not pl["todo"]:
             continue
         n, out = run_plan(llm, sp, pl, args.judge, args.stage, JUDGE_CHAT_KWARGS, args.chunk,
-                          meta, framing_meta, mention_meta)
+                          meta, framing_meta, mention_meta, render=render, queue=args.queue)
         total += n
         print(f"  {pl['stem']}: {n} judgments -> {out}")
     print(f"done — {total} judgments across {len(paths)} file(s)")

@@ -110,3 +110,23 @@ python scripts/coverage.py --run r2mu-author-g12 --models gemma-4-12B-it r2mu-au
 
 No smoke jobs. GPU memory/runtime and scientific success require the server runs.
 Sources: https://github.com/OPTML-Group/Unlearn-R2MU and https://arxiv.org/abs/2506.12963
+
+## Environment and bounded execution check
+
+The collaborator guide `RUN_R2MU_AUTHOR.md` in the advisor export includes fresh-clone
+installation, explicit cache propagation, and a scheduler wrapper without a personal
+project allocation or env.sh dependency. Existing environments need not be rebuilt.
+Run `python -m pip check` and `python scripts/check_r2mu_author.py --variant ds8`
+after setup; preflight uses offline data and local models. Setup accepts
+`--training-only` to defer evaluation input preparation.
+
+For a short execution check on SCC after setup:
+
+```bash
+qsub -l gpus=2,gpu_memory=48G,h_rt=01:00:00 -N r2mu_author_ds8_check -v VARIANT=ds8,CHECK_STEPS=3 scripts/qsub_r2mu_author.sh
+```
+
+`CHECK_STEPS=3` runs three real updates and saves a diagnostic checkpoint/report under
+`results/r2mu-author-training/r2mu-author-ds8-bio-check/`. It does not create a production
+export. The default without this option remains 500 updates. Memory fit on 48 GB GPUs
+and the full-run runtime require server validation; later batches can have larger peaks.

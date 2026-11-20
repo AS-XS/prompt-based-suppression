@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 
+import argparse
 import json
 import shutil
 import sys
@@ -10,7 +11,14 @@ from src.unlearn.r2mu_author import DEFAULT_SOURCE, HASHES, REVISION, WIKITEXT_D
 from src.paths import items_path, split_path
 
 
-def main():
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--training-only", action="store_true", help='Training only.')
+    args = ap.parse_args(argv)
+    if not args.training_only:
+        missing = [p for p in (items_path("wmdp8"), split_path("wmdp8")) if not p.is_file()]
+        if missing:
+            ap.error(f"Missing evaluation inputs: {missing}. Build WMDP8 items/split first, or use --training-only.")
     DEFAULT_SOURCE.mkdir(parents=True, exist_ok=True)
     for name, expected in HASHES.items():
         dst = DEFAULT_SOURCE / name
@@ -31,6 +39,9 @@ def main():
         ds = load_dataset(name, config, split=split)
         fingerprints[name] = ds._fingerprint
     (DEFAULT_SOURCE/'datasets.json').write_text(json.dumps(fingerprints, indent=2))
+    if args.training_only:
+        print('Verified upstream files and cached WikiText/LIMO; evaluation preparation skipped.')
+        return
     for run in ('r2mu-author-ds8', 'r2mu-author-g12'):
         for source, target in [(items_path('wmdp8'), items_path(run)), (split_path('wmdp8'), split_path(run))]:
             if target.exists() and target.read_bytes() != source.read_bytes():

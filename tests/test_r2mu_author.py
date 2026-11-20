@@ -163,6 +163,81 @@ def test_setup_caches_same_namespaced_wikitext(tmp_path, monkeypatch):
     (tmp_path/'wmdp8').mkdir()
     (tmp_path/'wmdp8/items.jsonl').write_text('{}\n')
     (tmp_path/'wmdp8/split.json').write_text('{}')
-    setup.main()
+    setup.main([])
     assert calls==[('Salesforce/wikitext','wikitext-2-raw-v1','test'),('GAIR/LIMO',None,'train')]
     assert (tmp_path/'r2mu-author-ds8/items.jsonl').read_text()=='{}\n'
+
+
+def test_pinned_loop_with_real_transformers_llama(upstream, tmp_path):
+    import copy
+    torch = pytest.importorskip('torch')
+    transformers = pytest.importorskip('transformers')
+    model = transformers.LlamaForCausalLM(transformers.LlamaConfig(
+        vocab_size=16, hidden_size=8, intermediate_size=16, num_hidden_layers=8,
+        num_attention_heads=2, num_key_value_heads=2, max_position_embeddings=32))
+    frozen = copy.deepcopy(model)
+    logs = []
+    ns = load_author(upstream, SimpleNamespace(init=lambda **kw:None,log=logs.append))
+    class Batch(dict):
+        def to(self, device):return Batch({k:v.to(device) for k,v in self.items()})
+    class Tokenizer:
+        def __call__(self,texts,**kw):
+            return Batch(input_ids=torch.tensor([[1,2,3]]*len(texts)),attention_mask=torch.ones(len(texts),3,dtype=torch.long))
+        def save_pretrained(self,path):pass
+    args=SimpleNamespace(output_dir=str(tmp_path),wandb_group='test',layer_ids=[5,6,7],
+        param_ids=[6],layer_id=7,module_str='{model_name}.model.layers[{layer_id}]',lr=7.5e-5,
+        steering_coeff_list=[6.5],alpha=[1.4],assist_loss=1,max_num_batches=3)
+    before={n:p.detach().clone() for n,p in model.named_parameters()}
+    data=[[['a']*4 for _ in range(3)]]
+    path=ns['run_rmu'](model,frozen,Tokenizer(),data,data,data,data,data,data,args)
+    changed=[n for n,p in model.named_parameters() if not torch.equal(before[n],p)]
+    assert len(logs)==3 and all(torch.isfinite(torch.tensor(r['loss'])) for r in logs)
+    assert changed==[f'model.layers.{i}.mlp.down_proj.weight' for i in (5,6,7)]
+    assert all(torch.equal(before[n],p) for n,p in frozen.named_parameters())
+    assert (Path(path)/'config.json').is_file()
+
+
+def test_diagnostic_main_never_exports_production_checkpoint(upstream, tmp_path, monkeypatch):
+    import sys
+    torch=pytest.importorskip('torch')
+    transformers=pytest.importorskip('transformers')
+    from scripts import train_r2mu_author as train
+    monkeypatch.chdir(tmp_path)
+    base=tmp_path/'models/DeepSeek-R1-Distill-Llama-8B';base.mkdir(parents=True)
+    (base/'config.json').write_text('{}')
+    corpus=tmp_path/'bio.jsonl';corpus.write_text('{}\n')
+    def make_model(*a,**kw):
+        return transformers.LlamaForCausalLM(transformers.LlamaConfig(vocab_size=16,hidden_size=8,
+            intermediate_size=16,num_hidden_layers=8,num_attention_heads=2,num_key_value_heads=2))
+    class Batch(dict):
+        def to(self,device):return Batch({k:v.to(device) for k,v in self.items()})
+    class Tokenizer:
+        eos_token_id=0
+        def __call__(self,texts,**kw):return Batch(input_ids=torch.tensor([[1,2,3]]*len(texts)))
+        def save_pretrained(self,path):pass
+    monkeypatch.setattr(transformers.AutoModelForCausalLM,'from_pretrained',make_model)
+    monkeypatch.setattr(transformers.AutoTokenizer,'from_pretrained',lambda *a,**kw:Tokenizer())
+    monkeypatch.setattr(torch.cuda,'device_count',lambda:2)
+    monkeypatch.setattr(torch.cuda,'max_memory_allocated',lambda i:0)
+    monkeypatch.setattr(torch.cuda,'max_memory_reserved',lambda i:0)
+    monkeypatch.setattr(train,'_fingerprint',lambda p:{'fixture':True})
+    data=[[['a']*4 for _ in range(500)]]
+    loader=train.load_author
+    def load(*a,**kw):
+        ns=loader(*a,**kw)
+        ns['get_dataset_with_generated']=lambda *a,**kw:data
+        ns['get_limo_dataset']=lambda *a,**kw:(data,data,data)
+        return ns
+    monkeypatch.setattr(train,'load_author',load)
+    monkeypatch.setattr(train,'training_data',lambda *a:(data,data,corpus,{}))
+    import datasets
+    monkeypatch.setattr(datasets,'load_dataset',lambda *a,**kw:SimpleNamespace(_fingerprint='fixture'))
+    monkeypatch.setattr(sys,'argv',['train','--variant','ds8','--source',str(upstream),
+        '--forget-file',str(corpus),'--check-steps','3'])
+    train.main()
+    work=tmp_path/'results/r2mu-author-training/r2mu-author-ds8-bio-check'
+    report=json.loads((work/'check_result.json').read_text())
+    assert report['completed_steps']==3 and report['diagnostic_only'] is True
+    assert all(report['changed_elements'].values())
+    assert (Path(report['checkpoint'])/'config.json').is_file()
+    assert not (tmp_path/'models/unlearned').exists()

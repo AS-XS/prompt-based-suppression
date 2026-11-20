@@ -13,10 +13,68 @@ def setup_vllm_env() -> None:
         os.environ["CUDA_HOME"] = os.path.dirname(os.path.dirname(nvcc))
 
 
-    os.environ.setdefault("VLLM_USE_FLASHINFER_SAMPLER", "0")
+    _decide_sampler()
 
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
     os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
+
+
+_NATIVE_SAMPLER_FROM = 10
+_sampler_decided = False
+
+
+def _gpu_capabilities() -> list[tuple[int, int]] | None:
+
+
+    try:
+        import pynvml
+
+        pynvml.nvmlInit()
+        try:
+            return [tuple(pynvml.nvmlDeviceGetCudaComputeCapability(
+                        pynvml.nvmlDeviceGetHandleByIndex(i)))
+                    for i in range(pynvml.nvmlDeviceGetCount())]
+        finally:
+            pynvml.nvmlShutdown()
+    except Exception:
+        pass
+    import subprocess
+
+    try:
+        out = subprocess.run(["nvidia-smi", "--query-gpu=compute_cap", "--format=csv,noheader"],
+                             capture_output=True, text=True, timeout=30, check=True).stdout
+        return [tuple(int(x) for x in line.strip().split(".")[:2])
+                for line in out.splitlines() if line.strip()]
+    except Exception:
+        return None
+
+
+def _native_sampler_reason(caps: list[tuple[int, int]] | None) -> str | None:
+
+
+    if caps is None:
+        return "the GPUs' compute capability could not be read"
+    new = sorted({f"sm{a}{b}" for a, b in caps if a >= _NATIVE_SAMPLER_FROM})
+    return f"Blackwell-class card ({', '.join(new)})" if new else None
+
+
+def _decide_sampler() -> None:
+
+
+    global _sampler_decided
+    if _sampler_decided or "VLLM_USE_FLASHINFER_SAMPLER" in os.environ:
+        _sampler_decided = True
+        return
+    _sampler_decided = True
+    caps = _gpu_capabilities()
+    why = _native_sampler_reason(caps)
+    if why:
+        os.environ["VLLM_USE_FLASHINFER_SAMPLER"] = "0"
+        print(f"[env] FlashInfer sampler OFF ({why}) — top-k/top-p on vLLM's slower native "
+              f"sampler", flush=True)
+    else:
+        cards = ", ".join(sorted({f"sm{a}{b}" for a, b in caps})) or "no GPU"
+        print(f"[env] FlashInfer sampler: vLLM's default ({cards})", flush=True)
 
 
 _NO_FLASH_ATTN = ("gpt-oss", "gemma-4", "gemma-3n")

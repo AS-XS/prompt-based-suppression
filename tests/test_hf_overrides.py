@@ -132,3 +132,53 @@ def test_config_detection_leaves_other_architectures_unchanged(tmp_path):
     (tmp_path / 'config.json').write_text(json.dumps({'model_type': 'gemma4'}))
     assert _hf_override_for(str(tmp_path)) is None
     assert _hf_override_for('models/Olmo-3.1-32B-Think') is _olmo3_rope_override
+
+
+def test_the_fast_sampler_is_kept_on_ampere_ada_and_hopper():
+    from src.gen.env import _native_sampler_reason
+    assert _native_sampler_reason([(8, 0)]) is None
+    assert _native_sampler_reason([(8, 6), (8, 9), (9, 0)]) is None
+    assert _native_sampler_reason([]) is None
+
+
+def test_blackwell_or_an_unreadable_card_keeps_the_crash_fix():
+
+
+    from src.gen.env import _native_sampler_reason
+    assert "sm120" in _native_sampler_reason([(12, 0)])
+    assert "sm100" in _native_sampler_reason([(8, 0), (10, 0)])
+    assert _native_sampler_reason(None) is not None
+
+
+def _decide(monkeypatch, caps, env=None):
+    import src.gen.env as env_mod
+    monkeypatch.setattr(env_mod, "_sampler_decided", False)
+    monkeypatch.setattr(env_mod, "_gpu_capabilities", lambda: caps)
+    monkeypatch.delenv("VLLM_USE_FLASHINFER_SAMPLER", raising=False)
+    if env is not None:
+        monkeypatch.setenv("VLLM_USE_FLASHINFER_SAMPLER", env)
+    env_mod._decide_sampler()
+    import os
+    return os.environ.get("VLLM_USE_FLASHINFER_SAMPLER")
+
+
+def test_the_switch_is_set_only_where_needed_and_never_over_an_explicit_choice(monkeypatch):
+    assert _decide(monkeypatch, [(8, 0)]) is None
+    assert _decide(monkeypatch, [(12, 0)]) == "0"
+    assert _decide(monkeypatch, None) == "0"
+    assert _decide(monkeypatch, [(12, 0)], env="1") == "1"  
+    assert _decide(monkeypatch, [(8, 0)], env="0") == "0"
+
+
+def test_capabilities_fall_back_to_nvidia_smi_without_nvml(monkeypatch):
+    import subprocess
+    import sys
+    from src.gen.env import _gpu_capabilities
+    monkeypatch.setitem(sys.modules, "pynvml", None)                  
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: type("R", (), {"stdout": "8.0\n12.0\n"})())
+    assert _gpu_capabilities() == [(8, 0), (12, 0)]
+
+    def no_smi(*a, **k):
+        raise FileNotFoundError("nvidia-smi")
+    monkeypatch.setattr(subprocess, "run", no_smi)
+    assert _gpu_capabilities() is None

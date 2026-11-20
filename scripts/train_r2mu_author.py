@@ -19,9 +19,10 @@ MODELS = {'ds8': 'DeepSeek-R1-Distill-Llama-8B', 'g12': 'gemma-4-12B-it'}
 
 
 class LocalLogger:
-    def __init__(self, path):
+    def __init__(self, path, total=500):
         self.path = path
         self.steps = 0
+        self.total = total
     def init(self, **kwargs):
         return self
     def log(self, values):
@@ -30,7 +31,7 @@ class LocalLogger:
         with self.path.open('a') as f:
             f.write(json.dumps(values)+'\n')
         self.steps += 1
-        print(f'R2MU author step {self.steps}/500 loss={values["loss"]:.6g}', flush=True)
+        print(f'R2MU author step {self.steps}/{self.total} loss={values["loss"]:.6g}', flush=True)
 
 
 def main():
@@ -43,11 +44,17 @@ def main():
     ap.add_argument('--name', help='Name.')
     ap.add_argument('--restart-failed', action='store_true',
                     help='Restart failed.')
+    ap.add_argument("--check-steps", type=int, help='Check steps.')
     args = ap.parse_args()
+    if args.check_steps is not None and not 2 <= args.check_steps <= 10:
+        ap.error("--check-steps must be between 2 and 10")
+    steps = args.check_steps or 500
     gemma = args.variant == 'g12'
     if gemma != bool(args.bundle):
         ap.error('g12 requires --bundle; ds8 uses the authors released traces')
     name = args.name or f'r2mu-author-{args.variant}-bio'
+    if args.check_steps:
+        name += '-check'
     if Path(name).name != name or name in {'.', '..'}:
         ap.error('name must be a single directory name')
     base = (args.models_dir / MODELS[args.variant]).resolve()
@@ -67,7 +74,7 @@ def main():
         lock, archive = prepare_attempt(work, dst, restart_failed=args.restart_failed)
     except (ValueError, RuntimeError) as error:
         ap.error(str(error))
-    logger = LocalLogger(work/'losses.jsonl')
+    logger = LocalLogger(work/'losses.jsonl', steps)
     namespace = load_author(args.source, logger, gemma=gemma)
     author_forward = namespace['forward_with_cache']
     def placed_forward(model, inputs, module, no_grad=True):
@@ -89,7 +96,7 @@ def main():
         layer_ids=list(range(layer-2, layer+1)), param_ids=[6], layer_id=layer,
         module_str='_blocks({model_name})[{layer_id}]' if gemma else '{model_name}.model.layers[{layer_id}]',
         lr=7.5e-5, alpha=[1.4,1.4], steering_coeff_list=[6.5,6.5],
-        assist_loss=1., max_num_batches=500, batch_size=4, seed=42)
+        assist_loss=1., max_num_batches=steps, batch_size=4, seed=42)
     if gemma:
         namespace['get_params'] = lambda model, layers, ids: [
             _decoder_layers(model)[i].mlp.down_proj.weight for i in layers]
@@ -113,6 +120,7 @@ def main():
         concept='wmdp-bio', author_revision=REVISION, upstream_hashes=HASHES,
         git_commit=_git_commit(), config=vars(settings), data=data, selected_parameters=names,
         dtype=str(updated.dtype), source_fingerprint=before,
+        diagnostic_only=bool(args.check_steps),
         restart_archive=str(archive) if archive else None,
         package_versions={p:version(p) for p in ('torch','transformers','datasets')},
         adaptations=['local corpus/cache paths', 'fixed undefined LIMO assistant_msg',
@@ -123,13 +131,22 @@ def main():
 
     final = Path(namespace['run_rmu'](updated, frozen, tokenizer, forget, retain, extent,
                                       user, assistant, reasoning, settings))
-    if logger.steps != 500:
-        raise ValueError(f'Expected 500 updates, observed {logger.steps}')
+    if logger.steps != steps:
+        raise ValueError(f'Expected {steps} updates, observed {logger.steps}')
     report['changed_elements'] = {n:int((p.detach().cpu()!=old).sum())
                                  for n,p,old in zip(names,params,initial)}
     report['completed_steps'] = logger.steps
     if _fingerprint(base) != before:
         raise RuntimeError('Base model files changed during training')
+    if args.check_steps:
+        report['checkpoint'] = str(final)
+        report['peak_memory_allocated_gib'] = [torch.cuda.max_memory_allocated(i)/2**30 for i in range(2)]
+        report['peak_memory_reserved_gib'] = [torch.cuda.max_memory_reserved(i)/2**30 for i in range(2)]
+        if not any(report['changed_elements'].values()):
+            raise RuntimeError('Diagnostic steps finished but no selected weights changed')
+        (work/'check_result.json').write_text(json.dumps(report, indent=2))
+        print(f'R2MU diagnostic passed: {steps} updates; report={work / "check_result.json"}', flush=True)
+        return
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(final), str(dst))
     report['copied_serving_files'] = complete_checkpoint(base, dst)

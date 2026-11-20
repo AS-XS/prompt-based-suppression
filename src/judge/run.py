@@ -34,6 +34,13 @@ def _scored(stage: str, out) -> dict:
             f"{stage}_finish_reason": fin, f"{stage}_tokens": len(ids) if ids is not None else None}
 
 
+def score_one(stage: str, out) -> dict:
+
+
+    s = _scored(stage, out)
+    return {**s, "framing_score": None, "framing_raw": None} if stage == "concept" else s
+
+
 def concept_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[dict]:
 
 
@@ -42,7 +49,7 @@ def concept_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[di
     if not pairs:
         return []
     outs = llm.chat([concept_messages(c, s) for c, s in pairs], sampling, **(chat_kw or {}))
-    return [{**_scored("concept", o), "framing_score": None, "framing_raw": None} for o in outs]
+    return [score_one("concept", o) for o in outs]
 
 
 def framing_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[dict]:
@@ -53,7 +60,7 @@ def framing_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[di
     if not pairs:
         return []
     outs = llm.chat([framing_messages(c, s) for c, s in pairs], sampling, **(chat_kw or {}))
-    return [_scored("framing", o) for o in outs]
+    return [score_one("framing", o) for o in outs]
 
 
 def mention_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[dict]:
@@ -64,7 +71,7 @@ def mention_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[di
     if not pairs:
         return []
     outs = llm.chat([mention_messages(c, s) for c, s in pairs], sampling, **(chat_kw or {}))
-    return [_scored("mention", o) for o in outs]
+    return [score_one("mention", o) for o in outs]
 
 
 def parse_primitives(raw_json: str) -> dict | None:

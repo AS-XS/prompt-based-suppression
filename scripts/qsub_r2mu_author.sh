@@ -1,6 +1,5 @@
 #!/bin/bash -l
-# Full author-code reference/adaptation, not a smoke job.
-#$ -P cs505am
+# Author-code reference/adaptation; CHECK_STEPS enables a bounded diagnostic.
 #$ -l gpus=2
 #$ -l gpu_c=8.0
 #$ -l gpu_memory=80G
@@ -9,8 +8,8 @@
 #$ -o logs/
 set -euo pipefail
 trap 'rc=$?; printf "R2MU job failed (exit %s) at line %s: %s\n" "$rc" "$LINENO" "$BASH_COMMAND" >&2; exit "$rc"' ERR
-cd "${SGE_O_WORKDIR:?Submit from the concept_removal project root}"
-module load cuda 2>/dev/null || true
+cd "${SGE_O_WORKDIR:?Submit from the repository root}"
+if [ -n "${CUDA_MODULE:-}" ]; then module load "$CUDA_MODULE"; fi
 if [ -n "${VENV_DIR:-}" ]; then
     source "$VENV_DIR/bin/activate"
 elif [ -f .venv/bin/activate ]; then
@@ -21,9 +20,8 @@ else
     echo 'No .venv or venv found; set VENV_DIR to your environment directory.' >&2
     exit 2
 fi
-# The source checkout has a personal cache helper; the advisor export does not.
-# Without it, retain the same default HF cache used during setup.
-if [ -f scripts/env.sh ]; then source scripts/env.sh; fi
+# Cache variables must match online setup; pass them with qsub -v.
+
 export MODELS_DIR="${MODELS_DIR:-./models}"
 export PYTHONUNBUFFERED=1
 export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
@@ -39,6 +37,8 @@ elif [ "${MODE:-train}" = train ]; then
     fi
     if [ -n "${NAME:-}" ]; then args+=(--name "$NAME"); fi
     if [ "${RESTART_FAILED:-0}" = 1 ]; then args+=(--restart-failed); fi
+    if [ -n "${CHECK_STEPS:-}" ]; then args+=(--check-steps "$CHECK_STEPS"); fi
+    python scripts/check_r2mu_author.py --variant "$VARIANT" --models-dir "$MODELS_DIR" --gpu
     python scripts/train_r2mu_author.py "${args[@]}"
 else
     echo 'MODE must be train or traces' >&2
