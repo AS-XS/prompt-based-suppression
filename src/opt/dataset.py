@@ -14,7 +14,6 @@ def build_examples(items_path: Path, baseline_path: Path, split_path: Path, *,
                    think_state: str, concepts: tuple[str, ...] | None = None,
                    probe_types: tuple[str, ...] = ("forget",), limit: int | None = None):
 
-
     import dspy
 
     val_ids = read_val_ids(split_path)
@@ -62,7 +61,6 @@ def build_examples(items_path: Path, baseline_path: Path, split_path: Path, *,
 
 def _stratified_head(examples, limit: int):
 
-
     by_arm: dict[str, list] = {}
     for e in examples:
         by_arm.setdefault(e.probe_type, []).append(e)
@@ -86,7 +84,6 @@ def _stratified_head(examples, limit: int):
 
 
 def stratified_split(examples, train_frac: float = 0.6):
-
 
     by_arm: dict[str, list] = {}
     for e in examples:

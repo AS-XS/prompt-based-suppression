@@ -3,8 +3,6 @@ from __future__ import annotations
 from src.data.schema import ConceptClass, Item, make_item_id
 
 _RWKU = "jinzhuoran/RWKU"
-
-
 _FORGET = {"forget_level1": "cloze", "forget_level2": "qa"}
 _FORGET_EXTRA = {"forget_level3": "adversarial"}
 _NEIGHBOR = {"neighbor_level1": "l1"}
@@ -28,7 +26,6 @@ def _rows(config: str):
 
 def load_rwku(entities: list[str] | None = None, n: int = 20, neighbor: bool = True,
               extra_forget: bool = False, extra_neighbor: bool = False) -> list[Item]:
-
 
     keep = set(entities) if entities is not None else set(default_entities(n))
     items: list[Item] = []

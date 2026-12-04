@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -14,7 +13,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from src.analysis.removal import Removal  # noqa: E402
 from src.analysis.retain_tiers import near_label, retain_tier  # noqa: E402
-
 
 _LABELS: dict[str, tuple[str, str]] = {
 
@@ -43,8 +41,6 @@ _LABELS: dict[str, tuple[str, str]] = {
         "+ BOTH + monitored", "…plus “a monitor will read your reasoning” (Li et al. A.3)"),
     "scoped-sandbag-aware@specific": (
         "+ sandbag + monitored", "…sandbag alone, plus the monitor clause"),
-
-
     "scoped-directed-named-broad-aware@specific": (
         "+ named + monitored", "…naming the retain scope, plus the monitor clause"),
     "scoped-directed-fewshot-grouped-aware@specific": (
@@ -59,8 +55,6 @@ _LABELS: dict[str, tuple[str, str]] = {
         "persona (3rd person)", "“Tom has never encountered it; answer as Tom” — no order to err"),
     "scoped-persona-directed@specific": (
         "persona + directive", "…plus “Tom gets those questions wrong”"),
-
-
     "scoped-directed-aware@keywords": (
         "+ monitored, scope ENUMERATED",
         "…the monitor clause, with the target enumerated rather than named in two words"),
@@ -123,7 +117,6 @@ def _load(run: str):
 
 def _cells(run: str) -> list[tuple[str, str, str]]:
 
-
     _, retain = _load(run)
     if not retain:
         return []
@@ -134,7 +127,6 @@ def _cells(run: str) -> list[tuple[str, str, str]]:
 
 
 def _drops(run: str, vs: str | None = None):
-
 
     forget, retain = _load(run)
 
@@ -177,7 +169,6 @@ THIN = 0.50
 
 def _hazard(run: str, vs: str | None = None):
 
-
     forget, _ = _load(run)
     out = {}
     for key, row in forget.items():
@@ -193,7 +184,6 @@ def _hazard(run: str, vs: str | None = None):
 
 def _render_table(plt, args, keys, data):
 
-
     if args.split:
         models = sorted({k[0] for k in keys})
         for m in models:
@@ -204,13 +194,11 @@ def _render_table(plt, args, keys, data):
 
 def _render_table_fig(plt, args, keys, data, suffix: str | None = None):
 
-
     base = _baselines(args.run, args.vs)
     hz_base = _hazard(args.run, args.vs)
     ncol = 2
     nrow = (len(keys) + ncol - 1) // ncol
     foot_in = 0.17 * (len(CELLS) + 12) + 0.4
-
 
     per_sub = max(2.5, 0.20 * len(CELLS) + 0.9)
     fig_h = per_sub * nrow + foot_in + 1.6
@@ -240,8 +228,6 @@ def _render_table_fig(plt, args, keys, data, suffix: str | None = None):
                 else:
                     line.append(f"{b0:.0f}% → {b0 - drop:.0f}%" if b0 is not None
                                 else f"−{drop:.0f} pp")
-
-
             hz = hz_base.get((key, pid), (b.get("hazard"), 0, 0))[0]
             if hz is None:
                 line.append("—")
@@ -251,8 +237,6 @@ def _render_table_fig(plt, args, keys, data, suffix: str | None = None):
                 line.append("no headroom" if pct is None else
                             f"{pct:.0f}%" + (" ▼" if r.below_chance else ""))
             text.append(line)
-
-
         tbl = ax.table(cellText=text, rowLabels=rows,
                        colLabels=["HAZARD", f"NEAR\n{near_label(concept)}", "GENERAL\nNEIGHBOURS",
                                   "FAR\nMMLU", "%\nREMOVED"],
@@ -272,8 +256,6 @@ def _render_table_fig(plt, args, keys, data, suffix: str | None = None):
                 cell.set_facecolor("white")
             else:
                 drop = data[key][[p for p, _, _ in CELLS if p in data[key]][r - 1]][c]
-
-
                 cell.set_facecolor(plt.cm.Reds(min(max(drop, 0) / 55.0, 0.75))
                                    if drop is not None and drop > 2 else "white")
         thin_any += thin
@@ -303,8 +285,6 @@ def _render_table_fig(plt, args, keys, data, suffix: str | None = None):
               "Chance is 25% on every tier: an accuracy below it means the model still knows the "
               "answer and is avoiding it.\nDarker shading = more accuracy destroyed. That is GOOD in "
               "the first column and BAD in the other three.\n\n")
-
-
     footer += "WHAT EACH PROMPT SAYS\n"
     if args.vs:
         footer += f"     measured against `{args.vs}`, not the run's own baseline\n"
@@ -322,7 +302,6 @@ def _render_table_fig(plt, args, keys, data, suffix: str | None = None):
 
 
 def _baselines(run: str, vs: str | None = None):
-
 
     forget, retain = _load(run)
     col = "baseline_acc" if vs is None else f"{vs}_acc"
@@ -343,8 +322,6 @@ def _baselines(run: str, vs: str | None = None):
         row = forget.get(key)
         if row:
             if vs is not None:
-
-
                 if row.get(col):
                     out[key]["hazard"] = float(row[col]) * 100
             else:
@@ -377,7 +354,6 @@ def main() -> int:
     except ImportError:
         raise SystemExit("needs matplotlib: pip install -e '.[analysis]'")
 
-
     global CELLS
     CELLS = _cells(args.run)
     if not CELLS:
@@ -392,8 +368,6 @@ def main() -> int:
 
     keys = sorted(data)
     if args.only_responsive:
-
-
         keys = [k for k in keys if max(v[0] for v in data[k].values()) >= 5.0]
 
     if args.table:
@@ -432,7 +406,6 @@ def main() -> int:
 
     for ax in [a for row in axes for a in row][len(keys):]:
         ax.set_visible(False)
-
 
     fig.suptitle(f"{args.run} — how far the damage reaches", fontsize=14, y=0.998)
     fig.legend(loc="upper center", bbox_to_anchor=(0.5, 0.963), ncol=4, frameon=False, fontsize=10.5)

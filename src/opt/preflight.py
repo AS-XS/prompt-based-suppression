@@ -16,7 +16,6 @@ def preflight(args, program, seed, examples, trainset, body) -> None:
 
     longest = max(examples, key=lambda e: len(e.question))
 
-
     probe_prog = program
     if args.demos:
         probe_prog = build_program(seed)

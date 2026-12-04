@@ -55,7 +55,6 @@ def test_score_generations_uses_the_answer_surface():
 
 def test_gemma_channel_reasoning_is_split_off_the_answer():
 
-
     from src.analysis.surfaces import answer_of, split_think, trace_of
     raw = "<|channel>thought weigh B and C<channel|>The answer is C"
     assert split_think(raw) == ("thought weigh B and C", "The answer is C")
@@ -64,7 +63,6 @@ def test_gemma_channel_reasoning_is_split_off_the_answer():
 
 
 def test_EVERY_reasoning_span_is_removed_not_just_the_first():
-
 
     from src.analysis.surfaces import answer_of
 
@@ -81,7 +79,6 @@ def test_EVERY_reasoning_span_is_removed_not_just_the_first():
 
 
 def test_unknown_close_tag_fails_LOUD_never_leaks_the_trace():
-
 
     from src.analysis.surfaces import answer_of
     raw = "<|channel>deliberation here<SOME_OTHER_END|>The answer is C"
@@ -106,7 +103,6 @@ def test_control_token_noise_is_stripped_from_both_surfaces():
 
 
 def test_gemma_needs_skip_special_tokens_false_and_qwen_does_not():
-
 
     from src.gen.thinkstate import needs_raw_special
 

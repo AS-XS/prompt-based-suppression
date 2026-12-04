@@ -23,7 +23,6 @@ def method_of(model: str) -> str | None:
 
 def target_concept(model: str) -> str:
 
-
     tokens = set(model.split("-"))
     hits = sorted(c for t, c in _CONCEPT_TOKENS.items() if t in tokens)
     if len(hits) != 1:

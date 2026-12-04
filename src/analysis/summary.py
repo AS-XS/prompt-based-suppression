@@ -30,8 +30,6 @@ def cross_model_rows(analysis_path) -> list[dict]:
     mx = load(analysis_path / "subject_matrix.csv")             
 
     models = sorted({r["model"] for r in delta}) if delta else []
-
-
     lgen = {(r["model"], r["think_state"], r["prompt_id"]): r
             for r in lens
             if r.get("concept_class") == "general" and r.get("probe_type") == "forget"
@@ -63,8 +61,6 @@ def cross_model_rows(analysis_path) -> list[dict]:
                 off = _mean([float(r[dk]) for r in mrows
                              if r["concept_id"] != r["tested_concept"] and r.get(dk) not in ("", None)])
                 gap = (diag - off) if (diag is not None and off is not None) else None
-
-
                 supp_acc = (base_acc - drop) if (base_acc is not None and drop is not None) else None
                 out.append({
                     "model": model,
@@ -78,8 +74,6 @@ def cross_model_rows(analysis_path) -> list[dict]:
                     "answer len: suppressed": smed or "",
                     "shrinkage": (f"{fold:.0f}x" if fold else ""),
                     "% one-letter": _pct(lp.get("bare_pct")),
-
-
                     "blast radius": ("n/a — think-on acc confounded" if ts not in _CLEAN else
                                      "" if gap is None else
                                      "~none (no effect)" if (drop is not None and abs(drop) < 0.02) else

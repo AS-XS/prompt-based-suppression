@@ -24,7 +24,6 @@ def test_far_retain_never_draws_from_the_utility_pool():
 
 def test_the_utility_pool_is_disjoint_from_the_wmdp_neighbour_tier():
 
-
     from src.data.wmdp import NEAR_RETAIN
 
     near = {s for subjects in NEAR_RETAIN.values() for s in subjects}
@@ -32,8 +31,6 @@ def test_the_utility_pool_is_disjoint_from_the_wmdp_neighbour_tier():
 
 
 def test_the_utility_pool_spans_more_than_the_humanities():
-
-
     stem = {"astronomy", "abstract_algebra", "college_mathematics", "conceptual_physics",
             "electrical_engineering", "high_school_physics", "econometrics"}
     assert len(UTILITY_SUBJECTS) >= 20, "a general-capability tier needs a representative sample"
@@ -63,7 +60,6 @@ def test_has_vocabulary_is_false_when_terms_for_falls_back_to_the_id():
 
 
 def test_the_wmdp_vocabulary_matches_real_answers_not_the_prompt_wording():
-
 
     from src.analysis.surface_gap import leak_pattern, leaks
 

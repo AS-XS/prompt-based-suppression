@@ -11,7 +11,6 @@ STAGES = ("concept", "framing", "mention")
 IDENTITY = ("generation_id", "run", "model", "base_model", "method", "arm", "condition",
             "prompt_id", "concept_id", "item_id", "think_state", "rank")
 
-
 LONG = ("trace",)
 
 
@@ -40,7 +39,6 @@ def _judged(rec: Mapping | None, surface: str, incoherent: bool) -> dict:
 def joined_record(gid: str, row: Mapping, meta: Mapping, item: Mapping | None,
                   judged: Mapping[str, Mapping], answer: Mapping | None,
                   incoherent: bool = False) -> dict:
-
 
     raw = row.get("raw_output")
     rec = {"generation_id": gid,

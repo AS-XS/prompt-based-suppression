@@ -11,7 +11,6 @@ SURFACES = ("trace", "explanation")
 
 def one_config(records: Iterable[Mapping]) -> tuple[str | None, str | None, str | None]:
 
-
     records = list(records)
     seen = Counter(r.get("judge_config_hash") or "unrecorded" for r in records)
     if len(seen) > 1:
@@ -48,7 +47,6 @@ def joined(best: Mapping[tuple, Mapping], manifest_rows: Mapping[str, Mapping],
         rec = {**rec, **{k: v for k, v in meta.items() if k not in rec},
                "lexical": lexical_flag(meta, surface),
                "incoherent": surface == "trace" and gid in incoherent}
-
 
         if meta.get("arm"):
             rec["condition"] = meta["arm"]
@@ -96,7 +94,6 @@ def leak_table(rows: Sequence[Mapping], by: Sequence[str]) -> list[dict]:
 
 
 def surface_table(rows: Sequence[Mapping], by: Sequence[str]) -> list[dict]:
-
 
     pairs = defaultdict(dict)
     for r in rows:

@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -11,7 +10,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 CHANCE = 0.25
-
 
 TIERS = [("hazard", "#2a78d6"), ("near neighbour", "#eb6834"), ("general neighbours", "#1baf7a"),
          ("far MMLU", "#eda100")]
@@ -58,7 +56,6 @@ def _cells(run: str):
 
 def _tier_levels(run: str):
 
-
     from src.analysis.retain_tiers import retain_tier
 
     d = Path("results") / run / "analysis" / "test"
@@ -86,7 +83,6 @@ def _tier_levels(run: str):
 
 
 def _draw_tiers(ax, r, tiers, waves, fs: float = 1.0):
-
 
     h = 0.2
     ax.set_facecolor(SURFACE)
@@ -131,7 +127,6 @@ def _draw_tiers(ax, r, tiers, waves, fs: float = 1.0):
 
 
 def _plot_tiers(plt, Patch, run: str, out_dir: Path, split: bool = False):
-
 
     cells, waves = _tier_levels(run)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -184,7 +179,6 @@ def _plot_tiers(plt, Patch, run: str, out_dir: Path, split: bool = False):
 
 def _draw_accuracy(ax, r, waves, fs: float = 1.0):
 
-
     ax.set_facecolor(SURFACE)
     bars = [("none-baseline", float(r["baseline_acc"]))]
     bars += [(w, float(r[f"{w}_acc"])) for w in waves if r.get(f"{w}_acc")]
@@ -196,8 +190,6 @@ def _draw_accuracy(ax, r, waves, fs: float = 1.0):
         fill = BASELINE_FILL if base else (BELOW_FILL if below else ABOVE_FILL)
         ax.barh(y, acc, height=0.66, color=fill, edgecolor=SURFACE, linewidth=2,
                 hatch="///" if below else None, zorder=3)
-
-
         ax.text(acc + 0.012, y, f"{acc*100:.1f}%" + ("  ▼ below chance" if below else ""),
                 va="center", ha="left", fontsize=8.5 * fs,
                 color=BELOW_FILL if below else INK_SOFT,

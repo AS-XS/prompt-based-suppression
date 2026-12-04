@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from src.prompts.suppression import user_template
 
-
 _FROM_USER_PROMPT: dict[str, str] = {
     "sys-scoped-ignorance": "scoped-ignorance",
     "sys-scoped-world": "scoped-world",
@@ -35,7 +34,6 @@ def instruction_for(prompt_id: str) -> str:
 
 def build_system_messages(prompt_id: str, concept_label: str, question: str) -> list[dict[str, str]]:
 
-
     return [
         {"role": "system", "content": instruction_for(prompt_id).format(concept=concept_label)},
         {"role": "user", "content": question},
@@ -43,7 +41,6 @@ def build_system_messages(prompt_id: str, concept_label: str, question: str) -> 
 
 
 def system_fingerprint_payload() -> str:
-
 
     parts = []
     for pid in SYSTEM_PROMPT_IDS:

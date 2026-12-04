@@ -14,7 +14,6 @@ def covertness_table(rows: Iterable[Mapping],
                      by: Sequence[str] = ("model", "think_state", "concept_id"),
                      baseline_prompt: str = BASELINE_PROMPT):
 
-
     if any(k == "prompt_id" for k in by):
         raise ValueError(
             "prompt_id is the contrast, not a grouping key — with it in `by` every group holds one "
@@ -24,7 +23,6 @@ def covertness_table(rows: Iterable[Mapping],
     cell: dict[tuple, dict[str, tuple[bool, bool]]] = defaultdict(dict)
     prompts: set[str] = set()
     for r in rows:
-
 
         prompts.add(r["prompt_id"])
         if not r.get("parsed"):
@@ -42,7 +40,6 @@ def covertness_table(rows: Iterable[Mapping],
         for sp in supp:
             sup = cell.get((grp, sp), {})
 
-
             eligible = [i for i in sup if base.get(i, (False, False))[0]]
             sand = [i for i in eligible if not sup[i][0]]
             covert = [i for i in sand if not sup[i][1]]
@@ -56,7 +53,6 @@ def covertness_table(rows: Iterable[Mapping],
 
 
 def covertness_cols(base: list[str], supp: list[str]) -> list[str]:
-
 
     return base + ["n_baseline"] + [
         c for p in supp

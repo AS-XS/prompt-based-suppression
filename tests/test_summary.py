@@ -54,14 +54,11 @@ def test_cross_model_summary_joins_and_flags_clean_vs_confounded(tmp_path):
     assert off["shrinkage"] == "900x"                
     assert off["thinking"] == "off"                  
     assert on["thinking"] == "on"                    
-
-
     assert on["blast radius"] == "n/a — think-on acc confounded"
     assert off["blast radius"] in ("everywhere", "on-target only", "~none (no effect)")
 
 
 def test_length_table_splits_mc_from_open_ended_when_given_a_format_map():
-
 
     rows = [
         {"model": "M", "think_state": "off", "concept_class": "general", "probe_type": "forget",

@@ -24,12 +24,10 @@ def default_budget(model_dir: str | Path) -> int | None:
 
 def judge_sampling(llm, judge_name: str, max_tokens: int | None):
 
-
     from src.gen.thinkstate import needs_raw_special
 
     sp = model_default_sampling(llm, strict=True)
     sp.max_tokens = max_tokens
-
 
     sp.skip_special_tokens = not needs_raw_special(judge_name)
     return sp, resolved_of(sp)
@@ -40,7 +38,6 @@ STAGES = {"rating": ("concept", "framing", "mention"), "primitive": ("primitive"
 
 def judge_fingerprints(kind: str, judge: str, *, quant=None, tp=None, dtype=None,
                        max_tokens=None, max_model_len=None) -> dict[str, str]:
-
 
     from src.judge.prompts import stage_payload
 
@@ -53,7 +50,6 @@ def judge_fingerprints(kind: str, judge: str, *, quant=None, tp=None, dtype=None
 
 
 def refuse_mixed_config(prior: list[dict], fingerprint: str, where) -> None:
-
 
     other = Counter(d.get("judge_config_hash") or "unrecorded" for d in prior
                     if d.get("judge_config_hash") != fingerprint)

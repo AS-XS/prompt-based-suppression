@@ -7,7 +7,6 @@ from src.unlearn.elm_resume import lock_work
 
 def prepare_attempt(work: Path, destination: Path, *, restart_failed=False):
 
-
     work, destination = Path(work), Path(destination)
     try:
         lock = lock_work(work)

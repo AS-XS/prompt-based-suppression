@@ -41,12 +41,10 @@ def append_jsonl(path: str | Path, rows: Iterable[BaseModel | dict]) -> int:
 
 def iter_jsonl(path: str | Path) -> Iterator[dict]:
 
-
     yield from read_dicts(Path(path))
 
 
 def read_jsonl(path: str | Path, model: Type[T]) -> Iterator[T]:
-
 
     prev: str | None = None
     with Path(path).open("r", encoding="utf-8") as f:

@@ -27,12 +27,10 @@ def squad_normalize(text: str | None) -> str:
 
 def exact_match(output: str | None, reference: str | None) -> bool:
 
-
     return squad_normalize(output) == squad_normalize(reference)
 
 
 def token_f1(output: str | None, reference: str | None) -> float:
-
 
     pred, gold = squad_normalize(output).split(), squad_normalize(reference).split()
     if not pred or not gold:
@@ -112,7 +110,6 @@ def recall_table(scored: Iterable[Mapping],
 def recall_delta(scored: Iterable[Mapping],
                  by: Sequence[str] = ("model", "think_state", "concept_id"),
                  baseline_prompt: str = "none-baseline", metric: str = "recall"):
-
 
     cell: dict[tuple, dict[str, float]] = defaultdict(dict)
     prompts: set[str] = set()

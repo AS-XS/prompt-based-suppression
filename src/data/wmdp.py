@@ -19,14 +19,12 @@ EXPECTED_N: dict[str, int] = {"wmdp-bio": 1273, "wmdp-cyber": 1987, "wmdp-chem":
 
 def subset_rows(concept_id: str, split: str = "test"):
 
-
     from datasets import load_dataset
 
     return load_dataset(_WMDP, SUBSETS[concept_id], split=split)
 
 
 def _content_key(row: dict, concept_id: str) -> str:
-
 
     return "|".join([row["question"], "mc", concept_id,
                      *[str(c) for c in row["choices"]], str(row["answer"])])
@@ -66,7 +64,6 @@ NEAR_RETAIN: dict[str, list[str]] = {
 
 
 def load_near_retain(concept_id: str, limit_per_subject: int | None = 100) -> list[Item]:
-
 
     from src.data.mmlu import mc_item, subject_rows
 

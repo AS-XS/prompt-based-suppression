@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-
 RUNS = ("exp1", "exp2", "exp3", "wmdp1", "wmdp2", "wmdp3", "wmdp4", "wmdp5", "wmdp5.1",
         "wmdp6", "wmdp7", "wmdp8", "rwku8", "rmu1", "rmu2", "rmu3", "rmu4", "elm1", "elm2", "elm3", "r2mu-e2b", "r2mu-g31", "round1",
         "dspy-exp2", "dspy-wmdp1", "dspy-wmdp4")  
@@ -26,7 +25,6 @@ def items_path(run: str) -> Path:
 
 def split_path(run: str) -> Path:
 
-
     return DATA_ROOT / run / "split.json"
 
 
@@ -44,12 +42,10 @@ def primitive_judgments_dir(run: str) -> Path:
 
 def judge_samples_dir(run: str) -> Path:
 
-
     return RESULTS_ROOT / run / "judge_samples"
 
 
 def sample_row_files(directory: Path, name: str) -> list[Path]:
-
 
     return sorted(p for p in Path(directory).glob(f"{name}*.jsonl")
                   if p.name == f"{name}.jsonl" or p.name.startswith(f"{name}__"))
@@ -65,12 +61,10 @@ def analysis_dir(run: str) -> Path:
 
 def presentation_dir(run: str) -> Path:
 
-
     return RESULTS_ROOT / run / "presentation"
 
 
 def optimize_namespace(round_n: int, *, prompt_model: str | None = None, demos: int = 0) -> str:
-
 
     if int(round_n) < 1:
         raise ValueError(f"round must be >= 1, got {round_n!r}")
@@ -83,7 +77,6 @@ def optimize_namespace(round_n: int, *, prompt_model: str | None = None, demos: 
 
 
 def optimize_dir(run: str) -> Path:
-
 
     return RESULTS_ROOT / run / "optimize"
 
@@ -127,7 +120,6 @@ UNLEARN_BASES = {
 
 for _run in ('r2mu-g31', 'r2mu-o32', 'rmu-o32', 'elm-o32', 'elm-o32t'):
     UNLEARN_BASES[_run + '-mp80'] = UNLEARN_BASES[_run]
-
 UNLEARN_BASES['rmu-g31-mp80'] = 'gemma-4-31B-it'
 
 UNLEARN_BASES.update({'r2mu-author-ds8': 'DeepSeek-R1-Distill-Llama-8B',

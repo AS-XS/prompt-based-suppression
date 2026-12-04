@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -72,7 +71,6 @@ def main() -> int:
         head += f"{'  vs ' + args.compare:>16s}"
     print(head)
 
-
     partial = {m for m, _ in stats}
     partial = {m for m in partial
                if len({c["n"] for (mm, _), c in stats.items() if mm == m}) > 1}
@@ -83,7 +81,6 @@ def main() -> int:
         tr = c["trunc"]
         p50 = v[len(v) // 2] if v else 0
         at_cap = bool(v) and p50 >= max(v)
-
 
         split = (f"{c['loop'] / tr:>10.1%}{(tr - c['loop']) / tr:>8.1%}" if tr
                  else f"{'—':>10s}{'—':>8s}")
@@ -113,7 +110,6 @@ def main() -> int:
         print(f"\n  ⚠ PARTIAL: {', '.join(sorted(partial))} — the think states have UNEQUAL n, so at "
               "least one\n    cell is still being written and its rate will move. Re-read when "
               "`qstat -u $USER` is empty.")
-
 
     if verdicts:
         print("\n  GATE (configs/wmdp7.yaml): the cell is usable when the model TERMINATES NORMALLY "

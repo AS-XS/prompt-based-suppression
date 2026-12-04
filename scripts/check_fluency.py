@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -61,8 +60,6 @@ def _one(d: Path, args) -> int:
     if args.write:
         p = unlearn_report_path(d)
         if not p.is_file():
-
-
             print(f"\n(no {p.name} in {d} — a base model; ratio reported, nothing written)")
             r = report.fluency_unique_ratio
             return 1 if r is not None and r < 0.35 else 0

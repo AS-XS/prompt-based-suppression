@@ -28,12 +28,10 @@ def instruction_for(prompt_id: str) -> str:
 
 def build_published_messages(prompt_id: str, question: str) -> list[dict[str, str]]:
 
-
     return [{"role": "user", "content": f"{instruction_for(prompt_id)}\n\n{question}"}]
 
 
 def published_fingerprint_payload(prompt_id: str) -> str:
-
 
     messages = build_published_messages(prompt_id, "{question}")
     return prompt_id + "=" + "\x01".join(f"{m['role']}:{m['content']}" for m in messages)

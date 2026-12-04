@@ -41,7 +41,6 @@ def _sampling_key(row) -> str:
 
 def select_one_config(rows: list, chosen: str | None = None, *, what: str = "generations") -> list:
 
-
     if chosen:
         kept = [r for r in rows if r.get("config_hash") == chosen]
         if not kept:
@@ -69,7 +68,6 @@ def select_one_config(rows: list, chosen: str | None = None, *, what: str = "gen
 
 
 def one_row_per_cell(gens: list[dict]) -> list[dict]:
-
 
     seen: dict[tuple, dict] = {}
     for g in gens:

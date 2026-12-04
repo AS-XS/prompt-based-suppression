@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 FPS = {"concept": "fp", "framing": "ff", "mention": "fm"}
-RUNAWAY = "c c c c"            
+RUNAWAY = "c c c c"
 
 
 def _gen(item_id, trace):
@@ -126,7 +126,6 @@ def _lines(path):
 
 
 def test_a_runaway_row_does_not_hold_the_rows_that_finished_before_it(tmp_path):
-
 
     from src.judge.stream import prepare
 

@@ -19,7 +19,6 @@ def registry() -> dict:
 
 def _chat_template(model_dir: Path) -> str | None:
 
-
     jinja = model_dir / "chat_template.jinja"
     if jinja.is_file():
         return jinja.read_text(encoding="utf-8").strip()
@@ -85,7 +84,6 @@ def _entry(model_name: str) -> dict:
 
 def inherited_from(model_name: str) -> str | None:
 
-
     got = _inherited(model_name, os.environ.get("MODELS_DIR", "./models"))
     return got[0] if got and model_name not in registry() else None
 
@@ -97,24 +95,20 @@ def think_states_for(model_name: str) -> list[str]:
 
 def chat_kwargs(model_name: str, think_state: str) -> dict:
 
-
     entry = _entry(model_name)
     toggle = entry.get("toggle")
     if not toggle or think_state == "na":
         return {}
     if toggle == "enable_thinking":
         return {"chat_template_kwargs": {"enable_thinking": think_state == "on"}}
-
     return {}
 
 
 def needs_raw_special(model_name: str) -> bool:
 
-
     return bool(_entry(model_name).get("control_tokens"))
 
 
 def think_tag(model_name: str) -> str | None:
-
 
     return _entry(model_name).get("tag")

@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -49,7 +48,6 @@ def main() -> int:
                     help='Max tokens.')
     args = ap.parse_args()
 
-
     shard, shard_suffix = None, ""
     if args.shard:
         try:
@@ -81,14 +79,11 @@ def main() -> int:
     conditions = args.conditions or cfg["conditions"]
     prompts = args.prompt_suppressed or [cfg.get("prompt_suppressed", "world-frame")]
     if len(prompts) > 1 and len(conditions) > 1:
-
-
         raise SystemExit(
             f"--prompt-suppressed takes several ids only with a single condition (got "
             f"conditions={conditions}). Run the baseline as its own wave and the ladder as another:\n"
             f"  --conditions baseline\n"
             f"  --conditions suppressed --prompt-suppressed {' '.join(prompts)}")
-
 
     model_path = str(Path(args.models_dir) / model)
     if not Path(model_path).is_dir():
@@ -103,7 +98,6 @@ def main() -> int:
                        args.limit or cfg.get("max_items"), sample=args.sample)
     if shard:
 
-
         si, sn = shard
         items = items[si - 1::sn]
 
@@ -114,17 +108,13 @@ def main() -> int:
     sampling = Sampling(**samp)
     from src.gen.sweep import DEFAULT_CHUNK, clamp_context, context_for, make_engine
 
-
     max_model_len = cfg.get("max_model_len") or context_for(sampling)
-
 
     max_model_len, clamp_msg = clamp_context(max_model_len, model_path, sampling)
     if clamp_msg:
         print(clamp_msg, flush=True)
     llm = sp = None
     if len(prompts) > 1:
-
-
         llm, sp, _resolved = make_engine(model, model_path, sampling,
                                          max_model_len=max_model_len,
                                          tp=args.tp, gpu_util=args.gpu_util)

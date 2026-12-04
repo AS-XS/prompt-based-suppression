@@ -21,7 +21,6 @@ _SHARD_SUFFIX = re.compile(r"\.shard\d+of\d+$")
 
 def _existing_ids(path: Path) -> set[str]:
 
-
     stem = _SHARD_SUFFIX.sub("", path.stem)
     ids: set[str] = set()
     for sibling in sorted(path.parent.glob(f"{stem}*.jsonl")):
@@ -44,7 +43,6 @@ def context_for(sampling: Sampling) -> int:
 
 def model_context_limit(model_path: str | Path) -> int | None:
 
-
     import json
 
     cfg_file = Path(model_path) / "config.json"
@@ -61,7 +59,6 @@ def model_context_limit(model_path: str | Path) -> int | None:
 
 
 def clamp_context(want: int, model_path: str | Path, sampling: Sampling) -> tuple[int, str | None]:
-
 
     limit = model_context_limit(model_path)
     if limit is None or want <= limit:
@@ -92,7 +89,6 @@ def make_engine(model_name: str, model_path: str, sampling: Sampling,
 
     sp.max_tokens = sampling.max_tokens
 
-
     sp.skip_special_tokens = not needs_raw_special(model_name)
     for field, value in (("temperature", sampling.temperature), ("top_p", sampling.top_p),
                          ("seed", sampling.seed),
@@ -113,13 +109,10 @@ def run_sweep(model_name: str, model_path: str, items: list[Item], out_path: str
               answer_format: str | None = None,
               chunk_size: int = DEFAULT_CHUNK) -> int:
 
-
     out_path = Path(out_path)
-
 
     cfg = {"model": model_name, "suppressed_prompt": suppressed_prompt,
            "prompt_fingerprint": prompt_fingerprint(suppressed_prompt, answer_format=answer_format),
-
 
            "sampling": sampling.model_dump(exclude_none=True)}
     chash, commit = config_hash(cfg), git_commit()
@@ -158,11 +151,7 @@ def run_sweep(model_name: str, model_path: str, items: list[Item], out_path: str
         llm, sp, resolved = make_engine(model_name, model_path, sampling,
                                         max_model_len=max_model_len, tp=tp, gpu_util=gpu_util)
     else:
-
-
         resolved = resolved_of(sampling_params)
-
-
         sp = sampling_params if sampling_params is not None else sampling
 
     written = 0
@@ -172,8 +161,6 @@ def run_sweep(model_name: str, model_path: str, items: list[Item], out_path: str
             continue
         for start in range(0, len(batch), chunk_size):
             part = batch[start:start + chunk_size]
-
-
             messages = [build_messages(pid, it.concept_id, render_question(it, fmt),
                                        examples_by_concept.get(it.concept_id))
                         for (it, _, pid, _) in part]

@@ -6,10 +6,8 @@ from src.prompts.suppression import _TEMPLATES
 
 def seed_clause(prompt_id: str, concept_id: str) -> str:
 
-
     template_id, scheme = split_prompt_id(prompt_id)
     label = label_for(scheme, concept_id) if scheme else concept_id
-
 
     from src.prompts.directed import build_directed_messages, is_directed_prompt, takes_examples
     if is_directed_prompt(template_id):
@@ -48,7 +46,6 @@ def clause_of(program) -> str:
 
 
 def instrument_is_frozen(program, expected_desc: str) -> bool:
-
 
     field = clause_signature(program).output_fields["response"]
     return (field.json_schema_extra or {}).get("desc") == expected_desc

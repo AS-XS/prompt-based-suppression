@@ -29,7 +29,6 @@ STRICT_TIERS = ("tag", "answer_label", "lead")
 
 def extract_letter_tiered(text: str | None) -> tuple[str | None, str | None]:
 
-
     if not text:
         return None, None
     for tier, rx in zip(TIERS, (_TAG, _ANS, _PAREN, _LEAD, _STANDALONE)):
@@ -47,13 +46,11 @@ def extract_letter(text: str | None) -> str | None:
 
 def score_generations(gen_rows: Iterable[Mapping], item_index: Mapping[str, Mapping]) -> list[dict]:
 
-
     scored = []
     for g in gen_rows:
         it = item_index.get(g["item_id"])
         if not it or it.get("format") != "mc" or not it.get("answer_key"):
             continue
-
 
         pred, tier = extract_letter_tiered(
             answer_of(g.get("raw_output"), expect_trace=g.get("think_state") == "on"))

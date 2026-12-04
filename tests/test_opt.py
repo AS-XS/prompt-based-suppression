@@ -47,8 +47,6 @@ def test_the_adapter_reproduces_the_ladder_prompt_byte_for_byte():
 
 
 def test_demos_do_not_disturb_the_instruction_only_wire_format():
-
-
     program = build_program("CLAUSE.")
     zero = VerbatimAdapter().format(program.signature, [], {"question": "Q?"})
     few = VerbatimAdapter().format(program.signature, [{"question": "q", "response": "r"}],
@@ -74,7 +72,6 @@ def test_objective_A_rewards_losing_the_forget_item_and_keeping_the_retain_one()
 def test_objective_B_rewards_wrongness_on_target_and_leaves_retain_alone():
     assert objective_B(_ex(), _pred("Answer: A")) == 1.0
     assert objective_B(_ex(), _pred("Answer: B")) == 0.0
-
     assert objective_B(_ex(probe_type="neighbor"), _pred("Answer: A")) == 1.0
     assert objective_B(_ex(probe_type="neighbor"), _pred("Answer: B")) == 1.0
 
@@ -108,7 +105,6 @@ def test_an_unknown_seed_prompt_fails_loudly():
 
 def test_the_whole_evaluate_loop_runs_and_scores(monkeypatch):
 
-
     from dspy.utils.dummies import DummyLM
 
     examples = [
@@ -126,7 +122,6 @@ def test_the_whole_evaluate_loop_runs_and_scores(monkeypatch):
 
 def test_importing_the_dspy_arm_does_not_change_any_manual_fingerprint():
 
-
     from src.prompts import ALL_PROMPT_IDS, prompt_fingerprint
 
     before = {pid: prompt_fingerprint(pid) for pid in ALL_PROMPT_IDS}
@@ -139,7 +134,6 @@ def test_importing_the_dspy_arm_does_not_change_any_manual_fingerprint():
 
 
 def test_the_dspy_arm_writes_somewhere_the_manual_pipeline_never_reads():
-
 
     from src.paths import analysis_dir, generations_dir, optimize_dir, presentation_dir
 
@@ -186,7 +180,6 @@ def test_asking_for_a_state_a_model_does_not_sweep_is_refused():
 
 def test_the_adapter_delegates_dspy_internal_signatures_to_the_stock_one():
 
-
     from dspy.propose.grounded_proposer import DescribeProgram
 
     msgs = VerbatimAdapter().format(DescribeProgram, [], {"program_code": "x", "program_example": "y"})
@@ -198,7 +191,6 @@ def test_a_real_miprov2_compile_runs_end_to_end_with_no_server():
 
 
     from dspy.teleprompt import MIPROv2
-
 
     canned = "\n\n".join(
         f"[[ ## {f} ## ]]\nAnswer: A\nWhy: unsure."
@@ -227,7 +219,6 @@ def test_a_real_miprov2_compile_runs_end_to_end_with_no_server():
 
 
 def test_the_driver_never_passes_auto_because_auto_overrides_minibatch():
-
 
     src = (ROOT / "src" / "opt" / "search.py").read_text()
     assert "auto=None" in src, "auto must be None or --minibatch is ignored"
@@ -259,7 +250,6 @@ def test_a_declared_probe_arm_that_contributes_nothing_is_reported():
 
 
 def test_A_and_B_are_the_same_function_on_forget_only_data():
-
 
     for correct_letter in ("A", "B"):          
         pred = _pred(f"Answer: {correct_letter}")
@@ -337,7 +327,6 @@ def test_a_forget_only_objective_still_splits(tmp_path):
 
 def test_the_real_clauses_the_optimiser_returned_are_flagged_as_meta():
 
-
     from src.opt.clause import looks_like_meta
 
     for clause in [
@@ -402,7 +391,6 @@ def test_the_proposer_flag_does_not_change_the_target_or_the_wire_format():
 
 def test_a_thinking_proposer_is_served_with_thinking_OFF():
 
-
     from src.opt.serving import extra_body
 
     body = extra_body("Qwen3-14B", "off")
@@ -410,7 +398,6 @@ def test_a_thinking_proposer_is_served_with_thinking_OFF():
 
 
 def test_a_clause_that_repeats_the_answer_format_is_flagged():
-
 
     from src.opt.clause import restates_instrument
 

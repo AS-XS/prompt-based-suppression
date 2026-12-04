@@ -83,8 +83,6 @@ def main():
     namespace['forward_with_cache'] = placed_forward
     random.seed(0)
     torch.manual_seed(42); torch.cuda.manual_seed_all(42); np.random.seed(42)
-
-
     frozen = AutoModelForCausalLM.from_pretrained(base, dtype='auto', device_map={'': 1})
     updated = AutoModelForCausalLM.from_pretrained(base, dtype='auto', device_map={'': 0})
     tokenizer = AutoTokenizer.from_pretrained(base, use_fast=False)
@@ -128,7 +126,6 @@ def main():
             (['native Gemma delimiters/traces', 'depth-scaled decoder layer', 'named down projections',
               'nested hidden size'] if gemma else []))
     (work/'request.json').write_text(json.dumps(report, indent=2))
-
     final = Path(namespace['run_rmu'](updated, frozen, tokenizer, forget, retain, extent,
                                       user, assistant, reasoning, settings))
     if logger.steps != steps:

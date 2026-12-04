@@ -87,7 +87,6 @@ def test_each_scheme_gets_its_own_fingerprint():
     by_scheme = {}
     for pid, fp in fps.items():
         by_scheme.setdefault(pid.split("@")[1], set()).add(fp)
-
     assert all(len(v) == 1 for v in by_scheme.values())
     assert len({next(iter(v)) for v in by_scheme.values()}) == 4, "schemes must not collide"
     assert prompt_fingerprint() not in {next(iter(v)) for v in by_scheme.values()}

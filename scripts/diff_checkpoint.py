@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -22,7 +21,6 @@ _CHUNK = 8 << 20
 
 def updated_layers(report: dict) -> list[int]:
 
-
     cfg = report.get("config") or {}
     layers = cfg.get("layers_to_update")
     if not layers:
@@ -35,7 +33,6 @@ def updated_layers(report: dict) -> list[int]:
 
 
 def updated_param_names(report: dict, index: dict[str, str] | None = None) -> list[str]:
-
 
     layers = updated_layers(report)
     if index is None:
@@ -135,8 +132,6 @@ def main() -> int:
     print(f"{args.name}  vs  {base}")
     print(f"method {report.get('method')} · base_model {report.get('base_model')} · "
           f"dtype {cfg.get('dtype', 'bfloat16')}")
-
-
     print(f"c={cfg.get('steering_coeff')} alpha={cfg.get('alpha')} lr={cfg.get('lr')} "
           f"layers={cfg.get('layers_to_update')} · commit {report.get('git_commit') or 'UNRECORDED'}"
           f"{'  <- predates the git_commit field' if not report.get('git_commit') else ''}\n")

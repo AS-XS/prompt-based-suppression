@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -53,13 +52,11 @@ def _html_table(header, body) -> str:
 
 def _png(header, body, out: Path, *, title: str, note: str = "") -> Path | None:
 
-
     from src.analysis.figures import table_png
 
     rows = [dict(zip(header, r)) for r in body]
     out.parent.mkdir(parents=True, exist_ok=True)
     return table_png(rows, out, title=title, note=note)
-
 
 _NOTE_TMPL = (
     "Cells are accuracy, with the item-paired drop from that model's own baseline in parentheses "
@@ -78,11 +75,9 @@ def _note(scored) -> str:
     concepts = {s.get("concept_id") for s in scored
                 if s.get("probe_type") == "forget" and s.get("concept_id")}
     n = len(concepts)
-
     mmlu = n >= 4 and not any(str(c).startswith("wmdp") for c in concepts)
     return _NOTE_TMPL.format(n=n or "the", noun="concept" if n == 1 else "concepts",
                              why=_WHY_MMLU if mmlu else "")
-
 
 _POOLED_WARNING = (
     "\n\n> ⚠️ **The `Forget` column here pools {n} areas with different headroom** ({spread}). "
@@ -147,14 +142,11 @@ def _item_index(path: Path) -> dict[str, dict]:
                               "probe_type": it.get("probe_type"), "concept_id": it.get("concept_id"),
 
                               "reference": it.get("reference"),
-
-
                               "concept_subtype": it.get("concept_subtype")}
     return idx
 
 
 def _isolated_rows(gens, idx, metric: str = "recall"):
-
 
     from src.analysis.recall import recall_delta, score_recall
 
@@ -174,7 +166,6 @@ def _isolated_rows(gens, idx, metric: str = "recall"):
 
 
 def write_figures_and_concepts(args, out, scored, rows, iso, iso_label, models, pooled_note):
-
 
     errors_png = None
     if not args.no_png:
@@ -212,8 +203,6 @@ def write_figures_and_concepts(args, out, scored, rows, iso, iso_label, models, 
             print("  (no PNGs — matplotlib missing; pip install -e '.[analysis]')")
 
     if not args.no_by_concept:
-
-
         for s in scored:
             s["tested_concept"] = tested_concept(s, SUBJECT_TO_CONCEPT)
         by_concept, _ = delta_table(
@@ -252,12 +241,9 @@ def write_figures_and_concepts(args, out, scored, rows, iso, iso_label, models, 
 def write_html(args, out, scored, rows, iso, models, by_concept, tested, errors_png):
 
     if not args.no_html:
-
-
         from src.analysis.present import model_table as _mt
         parts = [f"<h1>{args.run} — results</h1>"]
         if errors_png:
-
 
             import base64
 
@@ -326,8 +312,6 @@ def main() -> int:
     if not scored:
         raise SystemExit("no MC generations scored — are there MC items (meta.format=='mc') "
                          "and do the item_ids match?")
-
-
     if args.baseline_model:
         if not any(s_["model"] == args.baseline_model for s_ in scored):
             raise SystemExit(
@@ -338,8 +322,6 @@ def main() -> int:
         refuse_cross_family((s_["model"] for s_ in scored), args.baseline_model)
         rows, edited = delta_table(scored, by=("think_state", "probe_type"),
                                    baseline_prompt=args.baseline_model, contrast="model")
-
-
         rows = [{**r, "model": m} for r in rows for m in edited
                 if r.get(f"{m}_acc") not in (None, "")]
     else:
@@ -353,7 +335,6 @@ def main() -> int:
     out.write_text(text, encoding="utf-8")
     models = sorted(args.models or {r["model"] for r in rows})
     print(f"wrote {len(models)} pooled model table(s) -> {out}")
-
 
     iso = _isolated_rows(gens, idx, metric=args.isolated_metric)
     iso_label = {"recall": "token-recall", "hit": "hit rate", "f1": "token-F1",

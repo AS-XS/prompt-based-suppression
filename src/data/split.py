@@ -9,7 +9,6 @@ SPLITS = ("val", "test")
 
 def read_val_ids(path: str | Path) -> set[str]:
 
-
     path = Path(path)
     if not path.exists():
         raise SystemExit(f"no split at {path} — build it first:\n"
@@ -28,7 +27,6 @@ def in_split(row: Mapping, val_ids: set[str], which: str) -> bool:
 
 
 def select(rows: Iterable[Mapping], val_ids: set[str], which: str | None) -> list:
-
 
     rows = list(rows)
     return rows if which is None else [r for r in rows if in_split(r, val_ids, which)]

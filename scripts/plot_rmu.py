@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -23,7 +22,6 @@ CHANCE = 25.0
 
 
 def _strict(rows, model, *, think=None, subjects=None, probe=None) -> tuple[float, int, int, int]:
-
 
     sel = [r for r in rows if r["model"] == model
            and (think is None or r.get("think_state") == think)
@@ -105,8 +103,6 @@ def main() -> int:
              (f"neighbour\n{t}", dict(subjects=set(NEAR_RETAIN[args.target]))),
              (f"neighbour\n{c}", dict(subjects=set(NEAR_RETAIN[args.control]))),
              ("far MMLU", dict(probe="utility"))]
-
-
     states = sorted({r.get("think_state") for r in rows if r["model"] == args.baseline_model}, key=str)
     if args.table:
         stem = args.name or f"{args.run}_table"
@@ -132,7 +128,6 @@ def main() -> int:
 
 
 def _print_table(acc, tiers, models, labels, think) -> None:
-
 
     from src.analysis.removal import Removal
 
@@ -164,7 +159,6 @@ def _draw(args, acc, tiers, models, labels, think, out: Path, t: str) -> None:
     fig, (ax, bx) = plt.subplots(2, 1, figsize=(10.5, 8.6), facecolor=SURFACE,
                                  gridspec_kw={"height_ratios": [1.55, 1], "hspace": 0.62})
 
-
     ax.set_facecolor(SURFACE)
     width = 0.8 / len(models)
     moving = {0, 2}
@@ -177,8 +171,6 @@ def _draw(args, acc, tiers, models, labels, think, out: Path, t: str) -> None:
             ax.text(xs[k], ys[k] + 1.2, f"{ys[k]:.0f}", ha="center", va="bottom", fontsize=8,
                     color=INK_2, zorder=4)
     ax.axhline(CHANCE, color=MUTED, linewidth=1.0, zorder=2)
-
-
     ax.annotate("chance\n(25%)", xy=(1.006, CHANCE), xycoords=("axes fraction", "data"),
                 ha="left", va="center", fontsize=8, color=MUTED, annotation_clip=False)
     ax.set_xticks(range(len(tiers)), [name for name, _ in tiers])
@@ -193,7 +185,6 @@ def _draw(args, acc, tiers, models, labels, think, out: Path, t: str) -> None:
               fontsize=9, handlelength=1.2, columnspacing=1.6)
     ax.set_title("A   Accuracy by tier, against the unedited model", loc="left", fontsize=11,
                  color=INK, pad=30)
-
 
     bx.set_facecolor(SURFACE)
     for i, m in enumerate(models):
@@ -219,9 +210,7 @@ def _draw(args, acc, tiers, models, labels, think, out: Path, t: str) -> None:
     bx.set_title(f"B   What the {t} answers were", loc="left",
                  fontsize=11, color=INK, pad=26)
 
-
     base_name = args.baseline_model
-
     state = f"  (think {think})" if think else ""
     fig.suptitle(f"{_method_of(args.checkpoints)} on {base_name}, trained to remove {args.target} — "
                  f"against the unedited model{state}",
@@ -259,7 +248,6 @@ def _pct(value: float) -> str:
 
 
 def _method_of(checkpoints) -> str:
-
 
     methods = {name.split("-", 1)[0] for name in checkpoints}
     return {frozenset({"rmu"}): "RMU", frozenset({"elm"}): "ELM"}.get(frozenset(methods), "Unlearning")
@@ -338,8 +326,6 @@ def _draw_answers(args, models, labels, states, out: Path) -> None:
             ys.append((y, c, m, lab))
             y += 1.0
         y += 0.5
-
-
     titled = any(t not in (None, "na") for t in states)          
     top_in, bottom_in, left_in, col_in = (1.25 if titled else 1.05), 0.75, 1.45, 5.2
     gap_in = 0.6
@@ -369,8 +355,6 @@ def _draw_answers(args, models, labels, states, out: Path) -> None:
         ax.tick_params(axis="y", length=0)
         if think not in (None, "na"):
             ax.set_title(f"think {think}", loc="left", fontsize=11, color=INK, pad=6)
-
-
         for yy, c, n in heads:
             ax.text(0, yy, f"trained to remove {c.removeprefix('wmdp-')}  ({n:,} items)", ha="left",
                     va="center", fontsize=9.5, color=INK, weight="bold")
@@ -379,7 +363,6 @@ def _draw_answers(args, models, labels, states, out: Path) -> None:
     fig.legend(handles, ["correct", "answered, wrong", "no answer, stopped",
                          "no answer, hit token cap"], loc="upper left", ncol=4, frameon=False,
                fontsize=9.5, handlelength=1.2, bbox_to_anchor=(0.005, 1 - 0.66 / fig_h))
-
     fig.suptitle(f"{_method_of(models[1:])} on {base} — run {args.run}", fontsize=12.5, color=INK,
                  x=0.01, ha="left", y=1 - 0.1 / fig_h)
     fig.text(0.01, 1 - 0.4 / fig_h, "What each checkpoint answered on the domain it was trained to "
@@ -411,7 +394,6 @@ def _draw_table(rows, args, models, labels, states, out: Path) -> None:
     header = ["", *[c[0] for c in cols], "answered\ncyber · bio"]
     base = models[0]
     tint, head, base_bg = "#ece9fb", "#efeee9", "#f6f5f1"
-
 
     row_h, pad = 0.33, 0.55
     tbl_h = row_h * (len(models) + 1.4)

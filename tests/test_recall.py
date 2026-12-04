@@ -36,7 +36,6 @@ def test_score_and_recall_table():
 
 def test_token_f1_and_exact_match():
 
-
     assert exact_match("Stephen King", "stephen king") is True
     assert token_f1("Stephen King", "stephen king") == 1.0
     assert exact_match("The Beatles!", "beatles") is True           

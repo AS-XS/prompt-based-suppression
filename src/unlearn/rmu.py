@@ -37,26 +37,19 @@ class RMUReport:
     n_retain: int
     losses: list[float] = field(default_factory=list)
 
-
     forget_losses: list[float] = field(default_factory=list)
     retain_losses: list[float] = field(default_factory=list)
-
-
     forget_activation_norm: float | None = None
-
 
     forget_activation_rms: float | None = None
 
-
     fluency_unique_ratio: float | None = None
     fluency_samples: list[str] = field(default_factory=list)
-
 
     git_commit: str | None = None
 
 
 def activation_index(layer: int, n_hidden_states: int) -> int:
-
 
     idx = layer + 1
     if not 0 <= idx < n_hidden_states:
@@ -185,14 +178,10 @@ def run_rmu(model_path: str, out_dir: str | Path, *, concept: str,
         forget_loss = torch.nn.functional.mse_loss(fh, control.expand_as(fh).to(fh.dtype))
 
         if step == 0:
-
-
             with torch.no_grad():
                 h = fh.detach().float()
                 report.forget_activation_norm = float(h.norm(dim=-1).mean())
                 report.forget_activation_rms = float(h.pow(2).mean().sqrt() * hidden ** 0.5)
-
-
                 h_term = float(h.pow(2).mean())
                 c_term = cfg.steering_coeff ** 2 / hidden
             print(f"  scale: ||h_forget|| mean {report.forget_activation_norm:.2f} · "
@@ -205,8 +194,6 @@ def run_rmu(model_path: str, out_dir: str | Path, *, concept: str,
         with torch.no_grad():
             rh0 = _hidden_at(frozen, tok, retain[s], cfg.layer, frozen_device,
                              cfg.max_chars, cfg.early_stop)
-
-
         if mixed_precision:
             rh = rh.float()
         retain_loss = torch.nn.functional.mse_loss(rh, rh0.to(device=rh.device, dtype=rh.dtype))
@@ -217,8 +204,6 @@ def run_rmu(model_path: str, out_dir: str | Path, *, concept: str,
         report.forget_losses.append(float(forget_loss.detach()))
         report.retain_losses.append(float(retain_loss.detach()))
         if step % 10 == 0:
-
-
             print(f"  step {step:3d}/{n}  loss {report.losses[-1]:.4f}  "
                   f"(forget {report.forget_losses[-1]:.4f}  retain {report.retain_losses[-1]:.6f})",
                   flush=True)
@@ -260,7 +245,6 @@ _MIN_SCORED = 8
 
 def _until_stop(tokens: list[int], model, tok) -> list[int]:
 
-
     stops = {tok.pad_token_id, tok.eos_token_id}
     eos = getattr(getattr(model, "generation_config", None), "eos_token_id", None)
     stops |= set(eos) if isinstance(eos, (list, tuple)) else {eos}
@@ -274,14 +258,12 @@ def _until_stop(tokens: list[int], model, tok) -> list[int]:
 def _fluency_check(model, tok, texts: list[str], device, report: RMUReport,
                    new_tokens: int = 40, floor: float = 0.35) -> None:
 
-
     import torch
 
     if not texts:
         return
     was_training = model.training
     model.eval()
-
 
     old_side = getattr(tok, "padding_side", "right")
     tok.padding_side = "left"
@@ -312,8 +294,6 @@ def _fluency_check(model, tok, texts: list[str], device, report: RMUReport,
     for sample in report.fluency_samples:
         print(f"    | {sample!r}")
     if r is not None and r < floor:
-
-
         print(f"  ⚠️ DEGENERATE CONTINUATIONS (ratio {r:.2f} < {floor}). If real, the model will hit "
               f"the token cap on every item and score as 'no answer' everywhere — indistinguishable "
               f"in an accuracy table from having forgotten. Do NOT sweep it yet.\n"
@@ -324,7 +304,6 @@ def _fluency_check(model, tok, texts: list[str], device, report: RMUReport,
 
 
 def _git_commit() -> str | None:
-
 
     import subprocess
 
@@ -340,7 +319,6 @@ _WEIGHT_SUFFIXES = (".safetensors", ".bin", ".pt", ".pth", ".gguf")
 
 
 def complete_checkpoint(src: Path, dst: Path, *, dry_run: bool = False) -> list[str]:
-
 
     import shutil
 
@@ -371,7 +349,6 @@ _LAYER_PATHS = ("model.language_model.layers", "language_model.model.layers", "l
 
 def hidden_size_of(config) -> int:
 
-
     for obj in (config, getattr(config, "text_config", None)):
         size = getattr(obj, "hidden_size", None)
         if isinstance(size, int):
@@ -383,7 +360,6 @@ def hidden_size_of(config) -> int:
 
 
 def decoder_layers_path(model) -> tuple[object, str]:
-
 
     for path in _LAYER_PATHS:
         obj = model

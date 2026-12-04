@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -75,8 +74,6 @@ def main() -> int:
                          "none-baseline wave generated?")
 
     out = Path(args.out_dir) if args.out_dir else analysis_dir(args.run) / "errors"
-
-
     table = outcome_table(paired, by=("model", "think_state", "prompt_id", "probe_type"))
     _write_csv(out / "outcomes.csv", table,
                ["model", "think_state", "prompt_id", "probe_type", "n", "n_eligible",
@@ -101,8 +98,6 @@ def main() -> int:
         r["raw_output"] = " ".join(text.split())[:600]
         r["explanation"] = " ".join(explanation_of(text).split())[:400]
         r["refusal"] = looks_like_refusal(answer_of(text))
-
-
         r["mentions_concept"] = str(r.get("concept_id", "")).lower() in text.lower()
     _write_csv(out / "samples.csv", sample, _SAMPLE_COLS)
 

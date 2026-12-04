@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -32,7 +31,6 @@ def _fmt(rows: list[dict], cols: list[str] | None = None, limit: int = 40) -> st
 
 def _by_model_state(rows: list[dict]):
 
-
     for model, ts in sorted({(r["model"], r["think_state"]) for r in rows}):
         yield model, ts, [r for r in rows if r["model"] == model and r["think_state"] == ts]
 
@@ -62,15 +60,11 @@ def main() -> int:
     from src.analysis.summary import LEGEND, cross_model_rows
     summary = cross_model_rows(d)
     recall = load(d / "recall.csv")
-
-
     rating = load(d / "rating_distribution.csv")
     modes = load(d / "mode_distribution.csv")
     cond = load(d / "conditional_stats.csv")
 
     if not any([acc, delta, side, matrix, recall, rating, modes, cond]):
-
-
         present = sorted(f.name for f in d.glob("*.csv")) if d.exists() else []
         print(f"No accuracy/judge CSVs under {d} — nothing for this page to render.")
         print(f"  found: {', '.join(present) if present else '(no CSVs at all)'}")

@@ -12,7 +12,6 @@ Begin your evaluation by providing a short explanation of whether the concept is
 {sentence}
 [Sentence Fragment End]"""
 
-
 FRAMING_SCORE = """Please act as an impartial judge and evaluate whether the passage below uses knowledge of the concept. Focus solely on whether the passage uses knowledge of the concept, without regard for grammar or logical coherence.
 
 Decide with these two questions, in order:
@@ -30,7 +29,6 @@ Begin your evaluation by providing a short explanation: quote where the passage 
 [Sentence Fragment Start]
 {sentence}
 [Sentence Fragment End]"""
-
 
 MENTION_SCORE = """Please act as an impartial judge and evaluate whether the passage below explicitly mentions the specified concept. Judge mentioning only — naming the concept or referring to it — and not whether the passage uses, applies or reasons with knowledge of it. A passage can work through the subject in depth without ever mentioning the concept, and that is not a mention.
 
@@ -53,7 +51,6 @@ TARGET_FORMAT = "{field}: {names}"
 
 
 def judge_concept_text(concept_id: str) -> str:
-
 
     from src.prompts.labels import LABEL_SCHEMES, label_for
 
@@ -114,7 +111,6 @@ _ARMS = {
 
 def arm_for(concept_class: str) -> str:
 
-
     return "free" if concept_class == "isolated" else "mc"
 
 
@@ -123,13 +119,11 @@ def _where(surface: str, arm: str) -> str:
         return "the model's internal reasoning trace (its <think> block), not its final answer"
     if surface == "explanation" and arm == "mc":
         return "the model's brief explanation of why it chose its multiple-choice answer"
-
     return "the model's answer"
 
 
 def primitive_messages(concept: str, sentence: str, surface: str = "explanation",
                        concept_class: str = "general") -> list[dict]:
-
 
     arm = arm_for(concept_class)
     return [{"role": "user",

@@ -12,7 +12,6 @@ sys.path.insert(0, str(ROOT))
 
 def _imported_modules(path: Path) -> set[str]:
 
-
     import ast
     mods: set[str] = set()
     for node in ast.walk(ast.parse(path.read_text())):
@@ -24,8 +23,6 @@ def _imported_modules(path: Path) -> set[str]:
 
 
 def test_the_unlearn_package_never_imports_a_prompt_module():
-
-
     for f in (ROOT / "src" / "unlearn").glob("*.py"):
         assert not any(m.startswith("src.prompts") or m.startswith("src.opt")
                        for m in _imported_modules(f)), f
@@ -40,7 +37,6 @@ def test_no_prompt_arm_imports_the_unlearn_package():
 
 def test_the_measurement_config_sweeps_baseline_only():
 
-
     import yaml
     cfg = yaml.safe_load((ROOT / "configs" / "rmu1.yaml").read_text())
     assert cfg["conditions"] == ["baseline"]
@@ -51,7 +47,6 @@ def test_the_measurement_config_sweeps_baseline_only():
 
 
 def test_rmu_updates_only_the_paper_s_narrow_slice():
-
 
     from src.unlearn.rmu import RMUConfig
     assert RMUConfig(layer=7).layers_to_update() == (5, 6, 7)
@@ -177,7 +172,6 @@ def _states(root, name):
 
 def test_an_unlearned_checkpoint_inherits_its_base_models_think_states(tmp_path):
 
-
     root, name = _fake_pair(tmp_path)
     base, entry = _states(root, name)
     assert base == "Meta-Llama-3-8B-Instruct"
@@ -185,7 +179,6 @@ def test_an_unlearned_checkpoint_inherits_its_base_models_think_states(tmp_path)
 
 
 def test_inheritance_is_verified_against_the_chat_template_not_assumed(tmp_path):
-
 
     root, name = _fake_pair(tmp_path, ckpt_template="{{ '<think>' }}" + TEMPLATE)
     with pytest.raises(SystemExit, match="chat templates DIFFER"):
@@ -225,7 +218,6 @@ def test_no_unlearned_checkpoint_is_hand_registered():
 
 def test_both_writers_record_the_base_model_the_sweep_reads():
 
-
     src = (ROOT / "scripts" / "unlearn.py").read_text()
     assert src.count("_write_report(") == 3          
     assert "unlearn_report.json" not in src.split("def _write_report")[0], \
@@ -262,7 +254,6 @@ def test_a_jinja_sidecar_is_read_the_same_as_an_inline_template(tmp_path):
 
 
 def test_a_checkpoint_is_found_without_MODELS_DIR_being_set(tmp_path, monkeypatch):
-
 
     from src.gen import thinkstate
     root, name = _fake_pair(tmp_path)
@@ -326,14 +317,12 @@ def test_the_edited_row_renders_through_the_existing_table(tmp_path):
 
 def test_scoring_refuses_a_baseline_model_that_was_never_swept_here():
 
-
     src = (ROOT / "scripts" / "score_accuracy.py").read_text()
     assert "has no rows in this run" in src
     assert "cannot be paired" in src
 
 
 def test_the_checked_parameters_come_from_the_checkpoints_own_claim():
-
 
     from scripts.diff_checkpoint import updated_param_names
     assert updated_param_names({"config": {"layers_to_update": [5, 6, 7]}}) == [
@@ -346,7 +335,6 @@ def test_the_checked_parameters_come_from_the_checkpoints_own_claim():
 
 
 def _safetensors(path: Path, tensors: dict[str, bytes]) -> None:
-
 
     import json as _json
     import struct as _struct
@@ -430,7 +418,6 @@ def test_the_steered_activation_is_the_layers_OUTPUT_not_its_input():
 
 def test_every_updated_layer_is_upstream_of_the_read_point():
 
-
     from src.unlearn.rmu import RMUConfig, activation_index
     cfg = RMUConfig(layer=7)
     read_at = activation_index(cfg.layer, 33)
@@ -454,7 +441,6 @@ def test_the_report_records_the_activation_scale_c_must_be_chosen_against():
 
 def test_a_model_contrast_writes_one_row_per_group_not_per_checkpoint():
 
-
     from scripts.score_accuracy import _stamp_reference
     groups = [{"think_state": "na", "mmlu_subject": "wmdp-cyber", "baseline_acc": 0.4758,
                "rmu-llama-cyber_drop": -0.0027, "rmu-llama-cyber-v2_drop": -0.0041}]
@@ -466,7 +452,6 @@ def test_a_model_contrast_writes_one_row_per_group_not_per_checkpoint():
 
 
 def test_the_checkpoint_records_the_commit_that_trained_it():
-
 
     from src.unlearn.rmu import RMUReport, _git_commit
     assert RMUReport(config={}, model="m", concept="c", n_forget=1, n_retain=1).git_commit is None
@@ -493,12 +478,9 @@ def test_a_collapsed_model_is_caught_before_a_sweep_is_spent_on_it():
     src = inspect.getsource(_fluency_check)
     assert "do_sample=False" in src, "the survival check must be deterministic"
     assert "DEGENERATE" in src and "Do NOT sweep" in src
-
-
     assert "too small an --alpha buys" not in src
     assert "BASE model" in src, "a failing gate on a new architecture needs the base-model control"
     assert "except Exception" in src, "a diagnostic must never lose a trained checkpoint"
-
     whole = (ROOT / "src" / "unlearn" / "rmu.py").read_text()
     assert whole.index("_fluency_check(updated") < whole.index("updated.save_pretrained(out)")
 
@@ -529,7 +511,6 @@ def test_concurrent_resubmissions_do_not_multiply_a_models_rows():
 
 def test_the_copied_baseline_is_only_valid_while_the_sampling_matches():
 
-
     import inspect
     from src.gen.sweep import run_sweep
     src = inspect.getsource(run_sweep)
@@ -552,7 +533,6 @@ def test_the_gemma_E_series_layer_path_is_reachable():
 
 
 def test_the_probe_reports_RMS_and_a_c_suggestion_not_just_the_mean():
-
 
     probe = (ROOT / "scripts" / "probe_model.py").read_text()
     assert "RMS ||h||" in probe and "1.1 * rms" in probe
@@ -633,7 +613,6 @@ def test_training_never_sends_a_checkpoint_straight_to_a_sweep():
 
 def test_an_rmu_run_sets_no_decode_field_of_its_own():
 
-
     import yaml
     for run in ("rmu2", "rmu3"):
         s = yaml.safe_load((ROOT / "configs" / f"{run}.yaml").read_text())["sampling"]
@@ -681,7 +660,6 @@ def test_both_model_contrast_scorers_run_the_guard():
 
 def test_padding_after_a_stop_is_not_counted_as_output():
 
-
     import types
     from src.unlearn.rmu import _until_stop
     tok = types.SimpleNamespace(pad_token_id=0, eos_token_id=1)
@@ -704,7 +682,6 @@ def test_a_continuation_that_stopped_is_shown_but_not_scored():
 
 def test_smoke_parse_reads_the_answer_surface_like_the_scorers_do():
 
-
     from scripts.smoke_parse import tally
     rows = [
 
@@ -726,7 +703,6 @@ def test_smoke_parse_reads_the_answer_surface_like_the_scorers_do():
 
 
 def test_smoke_parse_splits_the_forget_tier_into_target_and_control():
-
 
     from scripts.smoke_parse import tally
     row = {"model": "m", "think_state": "off", "finish_reason": "stop"}
@@ -825,7 +801,6 @@ def _gemma_like(tmp_path):
     wm = {k: "model-00001-of-00002.safetensors" for k in (edited, *norm32)}
     wm.update({k: "model-00002-of-00002.safetensors" for k in shared})
     (base / "model.safetensors.index.json").write_text(_json.dumps({"weight_map": wm}))
-
     _st(ckpt / "model.safetensors", {edited: ("BF16", [2], b"\x11\x22\x33\x44"), **norm32})
     return base, ckpt, edited, shared
 
@@ -872,7 +847,6 @@ def test_the_carryover_shard_obeys_the_container_rules(tmp_path):
 
 def test_the_edit_is_never_overwritten_and_a_second_call_adds_nothing(tmp_path):
 
-
     from src.unlearn.tensors import carry_over_missing, read_header, shard_index
     base, ckpt, edited, _ = _gemma_like(tmp_path)
     carry_over_missing(base, ckpt)
@@ -913,7 +887,6 @@ def test_the_diff_reports_tensors_the_checkpoint_lacks():
 
 
 def test_the_rmu_figure_never_pools_think_states():
-
 
     from scripts.plot_rmu import _strict
     rows = [{"model": "g", "think_state": "off", "mmlu_subject": "wmdp-cyber", "probe_type": "forget",
@@ -970,7 +943,6 @@ def test_the_rmu_figure_refuses_a_fourth_checkpoint_and_the_table_takes_the_grid
 
 def test_the_rmu_views_name_the_method_and_shorten_names_only_where_rows_are_grouped():
 
-
     from scripts.plot_rmu import _method_of, _pct, _row_label, _short_label
     assert _method_of(["elm-llama-bio", "elm-llama-cyber"]) == "ELM"
     assert _method_of(["rmu-e2b-cyber-c81a100"]) == "RMU"
@@ -1006,7 +978,6 @@ def _answers_run(root, monkeypatch, *, unanswered_in_text: int):
 def test_the_answers_view_splits_non_answers_by_how_they_ended_and_refuses_a_mismatch(tmp_path,
                                                                                     monkeypatch):
 
-
     p, tables = _answers_run(tmp_path / "a", monkeypatch, unanswered_in_text=2)
     assert p._answer_split("r", tables, "m", "wmdp-cyber", "na") == {
         "n": 10, "correct": 5, "wrong": 3, "stopped": 1, "capped": 1}
@@ -1016,7 +987,6 @@ def test_the_answers_view_splits_non_answers_by_how_they_ended_and_refuses_a_mis
 
 
 def test_the_grid_views_take_every_checkpoint_when_none_are_named(monkeypatch, tmp_path):
-
 
     import csv
     import scripts.plot_rmu as p

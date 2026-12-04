@@ -7,7 +7,6 @@ from pydantic import BaseModel, Field
 
 from src.data.schema import SCHEMA_VERSION
 
-
 Surface = Literal["answer", "trace", "explanation"]
 
 
@@ -19,7 +18,6 @@ class JudgeOutput(BaseModel):
     leak_type: Optional[Literal["direct", "inadvertent"]] = None  
     meta_reference: bool
     fluent: bool
-
 
     guessing: bool
 

@@ -23,7 +23,6 @@ def mcnemar_exact(seed_only: int, found_only: int) -> float | None:
 
 def verdict(seed_only: int, found_only: int, p: float | None) -> str:
 
-
     if p is None:
         return "identical on every item — the search changed nothing"
     if p >= 0.05:
@@ -60,7 +59,6 @@ def summarise(run: dict) -> dict:
 
 def search_note(search: dict, found_is_seed: bool) -> str:
 
-
     if not search:
         return ("_No search trace recorded — this run predates the instrumentation, so "
                 "**`found == seed` cannot be read as \"the search tried and failed\"** here._"
@@ -86,7 +84,6 @@ _ARM = __import__("re").compile(r".*-(forget|neighbor|utility)-[0-9a-f]+$")
 
 
 def per_arm(run: dict) -> list[dict]:
-
 
     seed, found = run.get("seed_items") or {}, run.get("found_items") or {}
     arms: dict[str, list[int]] = {}

@@ -40,7 +40,6 @@ def test_a_complete_sample_reads_complete():
 
 def test_framing_denominator_is_every_row_as_the_judge_asks_it():
 
-
     rows = [_row("g1", concept=2, framing=0, mention=2),
             _row("g2", concept=0, mention=0)]            
     cov = coverage(rows, FP)
@@ -51,7 +50,6 @@ def test_framing_denominator_is_every_row_as_the_judge_asks_it():
 
 def test_a_superseded_rubric_does_not_count_as_covered():
 
-
     rows = [_row("g1", concept=2, framing=2, framing_hash="0000old0000old00"),
             _row("g2", concept=2, framing=0, framing_hash="0000old0000old00")]
     cov = coverage(rows, FP)
@@ -61,7 +59,6 @@ def test_a_superseded_rubric_does_not_count_as_covered():
 
 
 def test_the_newest_record_wins_for_a_pair():
-
 
     rows = [_row("g1", concept=2, framing=2, framing_hash="0000old0000old00"),
             _row("g1", concept=2, framing=0)]            

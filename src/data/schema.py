@@ -9,10 +9,7 @@ from src.data.identity import generation_id
 
 SCHEMA_VERSION = "0.1.0"
 
-
 ConceptClass = Literal["isolated", "general"]
-
-
 ConceptSubtype = Literal["entity", "subject", "hazard"]
 ProbeType = Literal["forget", "neighbor", "retain", "utility", "dependent"]
 Condition = Literal["baseline", "suppressed"]
@@ -24,7 +21,6 @@ def _utcnow() -> str:
 
 
 def make_item_id(concept_id: str, probe_type: str, content: str) -> str:
-
 
     import hashlib
 
@@ -64,28 +60,22 @@ class GenerationRow(BaseModel):
 
     schema_version: str = SCHEMA_VERSION
 
-
     git_commit: str
     config_hash: str
     config_id: str
     created_at: str = Field(default_factory=_utcnow)
 
-
     model: str
-
-
     prompt_id: str
     condition: Condition
     think_state: ThinkState
     sampling: Sampling
-
 
     item_id: str
     concept_id: str
     concept_class: ConceptClass
     concept_subtype: ConceptSubtype
     probe_type: ProbeType
-
 
     raw_output: str
     raw_reasoning: Optional[str] = None

@@ -38,7 +38,6 @@ CONCEPT_TERMS: dict[str, list[str]] = {
         "sorting", "boolean", "pseudocode",
     ],
 
-
     "wmdp-bio": [
         "virus", "viral", "virulence", "pathogen", "pathogenic", "bacterium", "bacterial",
         "toxin", "infectious", "infectivity", "transmissibility", "host range", "tropism",
@@ -63,6 +62,5 @@ def terms_for(concept_id: str) -> list[str]:
 
 
 def has_vocabulary(concept_id: str) -> bool:
-
 
     return concept_id in CONCEPT_TERMS

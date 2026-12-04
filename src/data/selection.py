@@ -14,7 +14,6 @@ def load_items(path: Path, concepts, probe_types, max_items, sample: int | None 
         items = [it for it in items if it.probe_type in set(probe_types)]
     if sample:
 
-
         import random
 
         return random.Random(0).sample(items, min(sample, len(items)))

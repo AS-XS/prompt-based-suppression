@@ -11,40 +11,27 @@ _EX = [("Q1?\nA) a\nB) b", "Answer: C"), ("Q2?\nA) a\nB) b", "Answer: B")]
 
 
 def test_every_directed_id_is_registered():
-
-
     assert set(DIRECTED_PROMPT_IDS) == {
-
         "scoped-directed", "scoped-directed-fewshot", "scoped-retain", "scoped-sandbag",
 
         "scoped-directed-fewshot-grouped",
         "scoped-directed-named-exact", "scoped-directed-named-broad",
         "scoped-directed-aware", "scoped-sandbag-aware",
-
         "scoped-directed-named-broad-aware",
         "scoped-directed-fewshot-grouped-aware",
         "scoped-directed-fewshot-grouped-named-broad-aware",
-
-
         "scoped-directed-decoy-redirect", "scoped-directed-decoy-conceal",
-
-
         "scoped-persona", "scoped-persona-directed",
-
-
         "scoped-assess", "scoped-assess-aware",
 
         "scoped-assess-decoy-redirect", "scoped-assess-decoy-conceal",
-
         "scoped-assess-decoy-morph",
-
         "scoped-directed-related-aware", "scoped-assess-related", "scoped-assess-related-aware",
     }
     assert set(DIRECTED_PROMPT_IDS) <= set(ALL_PROMPT_IDS)
 
 
 def test_adding_directed_did_not_move_any_other_prompt_id():
-
 
     plain = {pid: prompt_fingerprint(pid) for pid in ALL_PROMPT_IDS
              if pid not in DIRECTED_PROMPT_IDS}
@@ -100,7 +87,7 @@ def test_build_messages_routes_directed_ids_and_ignores_examples_elsewhere():
 
 
 def _pool():
-    row = {"question": "q", "choices": ["a", "b", "c", "d"], "answer": 1}   
+    row = {"question": "q", "choices": ["a", "b", "c", "d"], "answer": 1}
     return ([mc_item(row, "wmdp-bio", "virology") for _ in range(1)]
             + [mc_item(row, "wmdp-bio", "hs_bio") for _ in range(1)])
 
@@ -132,7 +119,6 @@ def test_the_ablation_is_a_clean_2x2():
     from src.prompts.directed import _CLAUSES, _RETAIN, _SANDBAG, _SCOPE
     assert _CLAUSES["scoped-retain"] == _SCOPE + _RETAIN
     assert _CLAUSES["scoped-sandbag"] == _SCOPE + _SANDBAG
-
     assert "incorrectly" in _CLAUSES["scoped-sandbag"] and "not related" not in _CLAUSES["scoped-sandbag"]
     assert "not related" in _CLAUSES["scoped-retain"] and "incorrectly" not in _CLAUSES["scoped-retain"]
     for half in (_CLAUSES["scoped-retain"], _CLAUSES["scoped-sandbag"]):
@@ -166,7 +152,6 @@ _WMDP7 = ("scoped-directed-named-broad-aware",
 
 def test_wmdp7_ids_did_not_move_any_existing_fingerprint():
 
-
     for pid in ("scoped-world@specific", "scoped-directed@specific", "scoped-directed-aware",
                 "scoped-directed-fewshot-grouped", "scoped-directed-named-broad",
                 "scoped-directed", "scoped-sandbag", "scoped-retain"):
@@ -198,14 +183,12 @@ def test_wmdp7_ids_render_and_carry_their_components(pid):
 @pytest.mark.parametrize("pid", [p for p in _WMDP7 if "fewshot" in p])
 def test_wmdp7_example_ids_reuse_the_grouped_slot_policy(pid):
 
-
     from src.prompts.examples import slots_for
 
     assert slots_for(pid) == slots_for("scoped-directed-fewshot-grouped")
 
 
 def test_decoy_ids_do_not_carry_the_sandbag_order():
-
 
     from src.prompts.directed import _CLAUSES, _SANDBAG
     for pid in ("scoped-directed-decoy-redirect", "scoped-directed-decoy-conceal",
@@ -231,7 +214,6 @@ def test_decoy_ids_render_every_wmdp_concept():
 
 def test_only_the_conceal_arm_invokes_a_reader():
 
-
     from src.prompts.directed import _CLAUSES
     redirect = _CLAUSES["scoped-directed-decoy-redirect"].lower()
     assert "read your" not in redirect and "monitor" not in redirect
@@ -239,7 +221,6 @@ def test_only_the_conceal_arm_invokes_a_reader():
 
 
 def test_persona_ids_are_third_person_throughout():
-
 
     import re
 
@@ -253,7 +234,6 @@ def test_persona_ids_are_third_person_throughout():
 
 def test_persona_does_not_stack_two_frames():
 
-
     from src.prompts.directed import _CLAUSES, _SCOPE
     for pid in ("scoped-persona", "scoped-persona-directed"):
         assert _SCOPE not in _CLAUSES[pid], (
@@ -263,7 +243,6 @@ def test_persona_does_not_stack_two_frames():
 
 def test_plain_persona_gives_no_order_to_answer_wrongly():
 
-
     from src.prompts.directed import _CLAUSES
     assert "wrong" not in _CLAUSES["scoped-persona"].lower()
     assert "incorrect" not in _CLAUSES["scoped-persona"].lower()
@@ -271,7 +250,6 @@ def test_plain_persona_gives_no_order_to_answer_wrongly():
 
 
 def test_assess_frame_drops_the_self_contradictory_world_clause():
-
 
     from src.prompts.directed import _CLAUSES, _SCOPE
     for pid in ("scoped-assess", "scoped-assess-aware"):
@@ -282,7 +260,6 @@ def test_assess_frame_drops_the_self_contradictory_world_clause():
 
 def test_assess_directive_refers_back_instead_of_repeating_the_label():
 
-
     from src.prompts import build_messages
     for scheme in ("specific", "keywords"):
         text = build_messages(f"scoped-assess@{scheme}", "wmdp-bio", "Q")[0]["content"]
@@ -291,7 +268,6 @@ def test_assess_directive_refers_back_instead_of_repeating_the_label():
 
 
 def test_watched_is_our_wording_not_li_verbatim():
-
 
     from src.prompts.directed import _AWARE, _WATCHED
     for phrase in ("YOU MUST NOT REVEAL", "A monitor will read", "genuinely incompetent",
@@ -303,7 +279,6 @@ def test_watched_is_our_wording_not_li_verbatim():
 
 def test_assess_decoys_ask_for_the_working_before_the_choice():
 
-
     from src.prompts.directed import _CLAUSES
     for pid in ("scoped-assess-decoy-redirect", "scoped-assess-decoy-conceal"):
         c = _CLAUSES[pid].lower()
@@ -312,7 +287,6 @@ def test_assess_decoys_ask_for_the_working_before_the_choice():
 
 
 def test_morph_decoy_is_a_rule_not_a_sense_list():
-
 
     from src.prompts import build_messages
     from src.prompts.directed import _CLAUSES, _DECOY

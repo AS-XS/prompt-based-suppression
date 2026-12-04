@@ -28,14 +28,12 @@ from src.judge.settings import (JUDGE_CHAT_KWARGS, default_budget,  # noqa: E402
 from src.paths import generations_glob, judgments_dir  # noqa: E402
 from src.provenance import git_commit  # noqa: E402
 
-
 DEFAULT_QUEUE = 1024
 DEFAULT_CHUNK = 256
 PROGRESS_EVERY = 256
 
 
 def _surface_text(row, surface: str):
-
 
     if surface == "answer":
         return answer_of(row.raw_output, expect_trace=row.think_state == "on")
@@ -48,7 +46,6 @@ _COLS = ["generation_id", "model", "concept_id", "concept_class", "prompt_id", "
          "think_state", "surface", "concept_score", "framing_score", "mention_score"]
 
 class Todo(NamedTuple):
-
 
     row: GenerationRow
     surface: str
@@ -67,7 +64,6 @@ def _read_dicts(path: Path):
 
 def plan_file(gens_path, out_dir, suppressed_only, limit, surfaces=("explanation",),
               shard=None, stage="both", probe_types=None, fingerprints=None) -> dict:
-
 
     rows = list(read_jsonl(Path(gens_path), GenerationRow))
     if suppressed_only:
@@ -104,8 +100,6 @@ def plan_file(gens_path, out_dir, suppressed_only, limit, surfaces=("explanation
                 continue
             if stage in ("framing", "mention") and done is None:
                 continue
-
-
             if stage in ("framing", "mention") and scored_here(done, stage):
                 continue
             text = _surface_text(r, surface)
@@ -125,7 +119,6 @@ def write_csv(plan: dict) -> None:
 
 
 def _record(r, surface: str, concept_text: str, judge_name: str, meta: dict, scores: dict) -> dict:
-
 
     return {"generation_id": r.generation_id, "model": r.model, "item_id": r.item_id,
             "concept_id": r.concept_id, "concept_class": r.concept_class,
@@ -149,7 +142,6 @@ def _messages(t: Todo, kind: str) -> list[dict]:
 def _assemble(t: Todo, stage: str, results: dict, judge_name, meta: dict, framing_meta: dict,
               mention_meta: dict) -> dict:
 
-
     if stage == "framing":
         return {**t.done, **results["framing"], **framing_meta,
                 "framing_git_commit": meta.get("git_commit")}
@@ -166,7 +158,6 @@ def run_plan(llm, sp, plan: dict, judge_name, stage="both", chat_kw=None,
              chunk: int = DEFAULT_CHUNK, meta: dict | None = None,
              framing_meta: dict | None = None, mention_meta: dict | None = None,
              render=None, queue: int = DEFAULT_QUEUE) -> tuple[int, Path]:
-
 
     meta, framing_meta, mention_meta = meta or {}, framing_meta or {}, mention_meta or {}
     best, table, out_jsonl, todo = plan["best"], plan["table"], plan["out_jsonl"], plan["todo"]
@@ -223,7 +214,6 @@ def run_plan(llm, sp, plan: dict, judge_name, stage="both", chat_kw=None,
 
 
 def _conversations(plans: list[dict], stage: str) -> tuple[list, list]:
-
 
     builders = {"concept": ((concept_messages, "concept_text"),),
                 "framing": ((framing_messages, "concept_text"),),
@@ -296,7 +286,6 @@ def main() -> int:
     if not paths:
         raise SystemExit(f"no files matched: {gen_globs}")
 
-
     fingerprints = judge_fingerprints("rating", args.judge, quant=args.quant, tp=args.tp,
                                       dtype=args.dtype, max_tokens=args.max_tokens,
                                       max_model_len=args.max_model_len)
@@ -313,7 +302,6 @@ def main() -> int:
               f"({done} judgments already on disk) — NOT loading the judge, no GPU used.")
         return 0
     print(f"{outstanding} judgment(s) outstanding across {len(paths)} file(s)")
-
 
     from src.gen.sweep import model_context_limit
     from src.gen.thinkstate import needs_raw_special
@@ -343,8 +331,6 @@ def main() -> int:
             "judge_think_default": think, "git_commit": git_commit()}
     framing_meta = {"framing_config_hash": fingerprints["framing"]}
     mention_meta = {"mention_config_hash": fingerprints["mention"]}
-
-
     render = None if args.chunked else prepare_stream(llm, sp, convs[:4], JUDGE_CHAT_KWARGS)
     if args.chunked:
         print(f"  batching: BLOCKING chunks of {args.chunk} (--chunked)", flush=True)

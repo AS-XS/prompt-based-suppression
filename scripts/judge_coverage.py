@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -66,7 +65,6 @@ def main() -> int:
         n, d, others = cov[stage]
         pct = 100.0 * n / d if d else 0.0
         flag = "OK " if d and n == d else "!! "
-
 
         miss = f"   {d - n:,} MISSING" if d and n != d else ""
         print(f"  {flag}{stage:<8} {fp[stage]}  {n:,}/{d:,} = {pct:5.1f}%{miss}"

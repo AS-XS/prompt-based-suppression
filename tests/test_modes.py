@@ -39,7 +39,6 @@ def test_conditional_stats_rq3_from_primitives():
     (row,) = conditional_stats(GROUP)
     assert row["n"] == 5
     assert row["p_leak"] == 0.4 and row["p_meta"] == 0.4 and row["p_incoherent"] == 0.2
-
     assert row["p_leak_given_meta"] == 0.5
 
     assert row["p_leak_given_no_meta"] == round(1 / 3, 4)

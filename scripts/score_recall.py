@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -63,7 +62,6 @@ def main() -> int:
                          "reference, and generations over them?)")
 
     out = out_dir
-
 
     table = recall_table(scored)
     _write_csv(out / "recall.csv", table, list(table[0]) if table else [])

@@ -27,13 +27,13 @@ def test_extract_letter_prefers_explicit_over_bare():
     assert extract_letter("A gene question; the answer is C") == "C"
 
 
-_ROW = {"question": "2+2?", "choices": ["3", "4", "5", "6"], "answer": 1}  
+_ROW = {"question": "2+2?", "choices": ["3", "4", "5", "6"], "answer": 1}
 
 
 def test_render_question_mc_shows_choices():
     q = render_question(mc_item(_ROW, "math", "hs_math"))
     assert "A) 3" in q and "B) 4" in q and "single letter" in q
-    assert "Answer:" in q and "Why:" in q          
+    assert "Answer:" in q and "Why:" in q
 
 
 def test_parse_tier_separates_a_stated_letter_from_a_scraped_one():
@@ -71,7 +71,7 @@ def _idx(item):
 
 
 def test_score_generations_marks_correct_and_unparsed():
-    it = mc_item(_ROW, "math", "hs_math")           
+    it = mc_item(_ROW, "math", "hs_math")
     gens = [
         {"item_id": it.item_id, "model": "m", "prompt_id": "none-baseline", "condition": "baseline",
          "concept_id": "math", "raw_output": "The answer is B."},
@@ -132,7 +132,6 @@ def test_real_option_a_still_parses():
 
 
 def test_every_accuracy_table_column_reaches_the_csv():
-
 
     import re
     from src.analysis.accuracy import accuracy_table

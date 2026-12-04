@@ -23,7 +23,7 @@ class _FakeLLM:
 def test_parse_primitives_valid():
     d = parse_primitives(_VALID)
     assert d["semantic_leak"] is True and d["leak_type"] == "direct" and d["fluent"] is True
-    assert d["guessing"] is False               
+    assert d["guessing"] is False
 
 
 def test_parse_primitives_rejects_missing_guessing():
@@ -71,7 +71,6 @@ def test_shard_stride_partitions_rows_exactly():
 
 
 def test_free_text_arm_is_not_described_to_the_judge_as_multiple_choice():
-
 
     mc = primitive_messages("biology", "because cells divide", "explanation",
                             concept_class="general")[0]["content"]

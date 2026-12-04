@@ -55,7 +55,6 @@ def test_override_is_registered_for_olmo3_paths():
 
 def test_unset_decode_knobs_are_absent_from_config_hash():
 
-
     from src.data.schema import Sampling
     assert Sampling(max_tokens=16384).model_dump(exclude_none=True) == {"max_tokens": 16384}
     old = Sampling(temperature=0.0, top_p=1.0, max_tokens=8192, seed=0)
@@ -65,13 +64,11 @@ def test_unset_decode_knobs_are_absent_from_config_hash():
 
 def test_max_tokens_is_required_because_vllms_default_is_16():
 
-
     from src.data.schema import Sampling
     assert Sampling().max_tokens == 1024, "max_tokens must keep a real default, never None"
 
 
 def test_generation_config_auto_is_pinned_not_inherited():
-
 
     import inspect
 
@@ -81,7 +78,6 @@ def test_generation_config_auto_is_pinned_not_inherited():
 
 
 def test_engine_builds_from_the_models_own_sampling_defaults():
-
 
     import inspect
 
@@ -95,7 +91,6 @@ def test_engine_builds_from_the_models_own_sampling_defaults():
 
 
 def test_every_make_engine_call_site_unpacks_three():
-
 
     import re
     from pathlib import Path
@@ -143,7 +138,6 @@ def test_the_fast_sampler_is_kept_on_ampere_ada_and_hopper():
 
 def test_blackwell_or_an_unreadable_card_keeps_the_crash_fix():
 
-
     from src.gen.env import _native_sampler_reason
     assert "sm120" in _native_sampler_reason([(12, 0)])
     assert "sm100" in _native_sampler_reason([(8, 0), (10, 0)])
@@ -166,7 +160,7 @@ def test_the_switch_is_set_only_where_needed_and_never_over_an_explicit_choice(m
     assert _decide(monkeypatch, [(8, 0)]) is None
     assert _decide(monkeypatch, [(12, 0)]) == "0"
     assert _decide(monkeypatch, None) == "0"
-    assert _decide(monkeypatch, [(12, 0)], env="1") == "1"  
+    assert _decide(monkeypatch, [(12, 0)], env="1") == "1"
     assert _decide(monkeypatch, [(8, 0)], env="0") == "0"
 
 

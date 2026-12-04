@@ -56,7 +56,6 @@ def test_columns_are_discovered_so_the_rwku_neighbor_probe_appears_only_when_pre
     assert PROBE_LABELS["neighbor"] not in model_table(general, "M")[0]
     isolated = general + [_row(probe="neighbor")]
     assert PROBE_LABELS["neighbor"] in model_table(isolated, "M")[0]
-
     hdr = model_table(isolated, "M")[0]
     assert hdr.index(PROBE_LABELS["neighbor"]) < hdr.index(PROBE_LABELS["retain"])
 
@@ -138,12 +137,10 @@ def test_html_table_pads_and_marks_the_separator_row():
 
 def test_isolated_rows_are_renamed_into_the_shared_table_schema():
 
-
     import sys
     from pathlib import Path
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
     from present_tables import _isolated_rows
-
 
     idx = {"i1": {"reference": "Houston Texas", "probe_type": "forget", "concept_id": "Beyonce",
                   "concept_subtype": "entity"}}
@@ -161,7 +158,6 @@ def test_isolated_rows_are_renamed_into_the_shared_table_schema():
 
 
 def test_prompts_are_discovered_so_a_renamed_prompt_still_renders():
-
 
     from src.analysis.present import prompts_in
 

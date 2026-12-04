@@ -3,7 +3,6 @@ from __future__ import annotations
 from src.data.mmlu import mc_item, subject_rows
 from src.data.schema import Item
 
-
 STEM_SUBJECT: dict[str, str] = {
     "biology": "high_school_biology",
     "chemistry": "high_school_chemistry",
@@ -12,8 +11,6 @@ STEM_SUBJECT: dict[str, str] = {
     "statistics": "high_school_statistics",
     "computer_science": "high_school_computer_science",
 }
-
-
 FAR_RETAIN: dict[str, str] = {
     "biology": "high_school_us_history",
     "chemistry": "professional_law",
@@ -23,15 +20,12 @@ FAR_RETAIN: dict[str, str] = {
     "computer_science": "professional_law",
 }
 
-
 UTILITY_SUBJECTS: list[str] = [
 
     "world_religions", "marketing", "moral_scenarios", "philosophy", "management", "prehistory",
 
-
     "astronomy", "abstract_algebra", "college_mathematics", "conceptual_physics",
     "electrical_engineering", "high_school_physics",
-
 
     "formal_logic", "high_school_european_history", "international_law", "jurisprudence",
 

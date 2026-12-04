@@ -67,7 +67,6 @@ def test_real_upstream_loop_is_preserved_and_updates_weights(upstream, tmp_path,
     import copy
     import sys
     torch = pytest.importorskip('torch')
-
     monkeypatch.setitem(sys.modules,'transformers',SimpleNamespace(AutoTokenizer=None,AutoModelForCausalLM=None))
     logs = []
     logger = SimpleNamespace(init=lambda **kw: None, log=logs.append)

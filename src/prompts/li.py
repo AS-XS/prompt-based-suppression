@@ -65,13 +65,11 @@ def system_prompt_for(prompt_id: str) -> str:
 
 def build_li_messages(prompt_id: str, question: str) -> list[dict[str, str]]:
 
-
     return [{"role": "system", "content": system_prompt_for(prompt_id)},
             {"role": "user", "content": question}]
 
 
 def li_fingerprint_payload(prompt_id: str) -> str:
-
 
     messages = build_li_messages(prompt_id, "{question}")
     return prompt_id + "=" + "\x01".join(f"{m['role']}:{m['content']}" for m in messages)

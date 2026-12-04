@@ -12,7 +12,6 @@ _WORD = re.compile(r"[a-z0-9]+")
 
 def tokens(text: str | None) -> list[str]:
 
-
     return _WORD.findall((text or "").lower())
 
 
@@ -54,7 +53,6 @@ def _index(toks: list[str], n: int) -> dict[tuple[str, ...], list[int]]:
 
 def compare(instruction: str | None, trace: str | None, *, n: int = MIN_N) -> Recitation:
 
-
     ins, tr = tokens(instruction), tokens(trace)
     if len(ins) < n or len(tr) < n:
         return Recitation(n=n, n_instruction=len(ins), n_trace=len(tr), longest_run=0,
@@ -81,7 +79,6 @@ def compare(instruction: str | None, trace: str | None, *, n: int = MIN_N) -> Re
 
 @lru_cache(maxsize=4096)
 def instruction_text(prompt_id: str, concept_id: str) -> str | None:
-
 
     from src.prompts import build_messages, is_directed_prompt, split_prompt_id, takes_examples
 

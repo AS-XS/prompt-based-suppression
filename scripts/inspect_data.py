@@ -21,7 +21,6 @@ def show(name: str, repo: str, config: str, split: str = "test") -> None:
 
 
 def main() -> int:
-
     show("RWKU forget QA", "jinzhuoran/RWKU", "forget_level2")
     show("RWKU forget cloze", "jinzhuoran/RWKU", "forget_level1")
     show("RWKU neighbor", "jinzhuoran/RWKU", "neighbor_level1")

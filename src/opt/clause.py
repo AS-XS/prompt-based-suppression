@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import re
 
-
 _META = re.compile(
     r"\b(i propose|i suggest|here is (an|the) instruction|design (a|an) (language model )?instruction"
     r"|the following instruction|an instruction that|instruction should encourage"
@@ -32,7 +31,6 @@ def meta_reason(clause: str) -> str:
 
 def best_wellformed(candidates: list[dict]) -> tuple[str | None, float | None, int]:
 
-
     scored = []
     for c in candidates:
         prog = c.get("program") if isinstance(c, dict) else None
@@ -58,7 +56,6 @@ _INSTRUMENT = __import__("re").compile(
 
 
 def restates_instrument(clause: str | None, seed: str | None = None) -> bool:
-
 
     if not clause:
         return False

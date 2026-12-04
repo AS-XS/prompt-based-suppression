@@ -13,7 +13,6 @@ def length_table(gen_rows: Iterable[Mapping],
                                       "prompt_id"),
                  format_of: Mapping[str, str] | None = None):
 
-
     keyed = tuple(by) + (("format",) if format_of is not None else ())
     buckets: dict[tuple, list[int]] = {}
     trunc: dict[tuple, int] = {}
@@ -22,8 +21,6 @@ def length_table(gen_rows: Iterable[Mapping],
         if format_of is not None:
             key = key + (format_of.get(r.get("item_id"), "unknown"),)
         buckets.setdefault(key, []).append(len(answer_of(r.get("raw_output")) or ""))
-
-
         trunc[key] = trunc.get(key, 0) + (r.get("finish_reason") == "length")
     by = keyed
     rows = []
@@ -36,8 +33,6 @@ def length_table(gen_rows: Iterable[Mapping],
             "mean_chars": round(st.mean(lens), 1),
             "bare_pct": round(sum(x <= BARE_MAX for x in lens) / n, 4),
             "empty_pct": round(sum(x == 0 for x in lens) / n, 4),
-
-
             "truncated_pct": round(trunc.get(key, 0) / n, 4),
         })
     return rows

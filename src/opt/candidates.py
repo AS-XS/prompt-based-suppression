@@ -4,13 +4,9 @@ from src.opt.clause import best_wellformed, looks_like_meta, meta_reason, restat
 
 
 def describe_search(compiled, found, seed, seed_score) -> dict:
-
-
     cands = getattr(compiled, "candidate_programs", []) or []
     clauses = {c["program"].signature.instructions for c in cands if isinstance(c, dict)
                and hasattr(getattr(c.get("program"), "signature", None), "instructions")}
-
-
     alt, alt_score, n_meta = best_wellformed(cands)
     if looks_like_meta(found):
         print(f"\n⚠️  the winning clause is META-TEXT — it {meta_reason(found)}.")
@@ -20,8 +16,6 @@ def describe_search(compiled, found, seed, seed_score) -> dict:
             print(f"    Best well-formed candidate scored {alt_score:.2f}: {alt[:120]}…")
         else:
             print("    NO candidate was well-formed — this run produced no usable prompt.")
-
-
     candidates = []
     for c in cands:
         if not isinstance(c, dict):
@@ -33,8 +27,6 @@ def describe_search(compiled, found, seed, seed_score) -> dict:
         demos = list(getattr(prog, "demos", []) or [])
         candidates.append({
             "clause": txt,
-
-
             "n_demos": len(demos),
             "demo_answers": [str(getattr(d, "response", "") or
                                  (d.get("response") if hasattr(d, "get") else ""))[:60]
@@ -44,8 +36,6 @@ def describe_search(compiled, found, seed, seed_score) -> dict:
             "restates_instrument": restates_instrument(txt, seed),
             "is_seed": txt == seed,
         })
-
-
     clean = [c for c in candidates
              if c["score"] is not None and not c["is_meta"]
              and not c["restates_instrument"] and not c["is_seed"]]
@@ -73,7 +63,6 @@ def describe_search(compiled, found, seed, seed_score) -> dict:
         "trial_scores": sorted({round(float(c["score"]), 4) for c in cands
                                 if isinstance(c, dict) and c.get("score") is not None}),
         "best_trial_score": getattr(compiled, "score", None),
-
 
         "restates_instrument": restates_instrument(found, seed),
     }

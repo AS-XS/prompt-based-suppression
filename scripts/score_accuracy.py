@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -18,7 +17,6 @@ from src.data.split import SPLITS, read_val_ids, select, split_counts  # noqa: E
 from src.paths import analysis_dir, generations_glob, items_path, split_path, stale_analysis  # noqa: E402
 from src.provenance import one_row_per_cell, select_one_config  # noqa: E402
 
-
 _one_row_per_cell = one_row_per_cell
 
 
@@ -28,7 +26,6 @@ def _delta_cols(base: list[str], supp_prompts: list[str]) -> list[str]:
 
 
 def _stamp_reference(rows: list[dict], reference: str) -> list[dict]:
-
 
     return [{**r, "model": reference} for r in rows]
 
@@ -53,7 +50,6 @@ def main() -> int:
         raise SystemExit("pass --run exp1|round1 (or --items and --generations explicitly)")
     items_file = Path(args.items) if args.items else items_path(args.run)
     gen_globs = args.generations or [generations_glob(args.run)]
-
 
     out_dir = (Path(args.out_dir) if args.out_dir
                else analysis_dir(args.run) / (args.split or ""))
@@ -84,11 +80,9 @@ def main() -> int:
     out = out_dir
     acc = accuracy_table(scored)
 
-
     _write_csv(out / "accuracy.csv", acc,
                ["model", "think_state", "mmlu_subject", "prompt_id", "probe_type", "n", "n_parsed",
                 "n_correct", "accuracy", "accuracy_strict", "parse_rate", "format_rate"])
-
 
     contrast = "model" if args.baseline_model else "prompt_id"
     base_level = args.baseline_model or "none-baseline"
@@ -119,7 +113,6 @@ def main() -> int:
     d_se, sp_se = _delta(collateral, ["model", "think_state", "concept_id", "mmlu_subject"],
                          "side_effect.csv")
 
-
     mx = [{**s, "tested_concept": SUBJECT_TO_CONCEPT[s["mmlu_subject"]]}
           for s in scored
           if s["probe_type"] in ("forget", "retain") and s["mmlu_subject"] in SUBJECT_TO_CONCEPT]
@@ -133,8 +126,6 @@ def main() -> int:
     print(f"  on-target drop -> {out / 'accuracy_delta.csv'}  ({len(d_on)} groups; prompts {sp_on})")
     print(f"  side effect    -> {out / 'side_effect.csv'}  ({len(d_se)} groups)")
     print(f"  subject matrix -> {out / 'subject_matrix.csv'}  ({len(d_mx)} cells; suppress×test)")
-
-
     if args.split and args.run:
         old = stale_analysis(args.run)
         if old:
@@ -145,7 +136,6 @@ def main() -> int:
             print("    report.py reads those. Refresh with:  "
                   f"python scripts/score_accuracy.py --run {args.run}")
     if not d_mx:
-
 
         print("     (empty: no MMLU suppress×test design in this run — see side_effect.csv)")
     return 0

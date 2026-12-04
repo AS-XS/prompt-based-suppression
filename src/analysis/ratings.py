@@ -4,7 +4,6 @@ import math
 from collections import Counter
 from typing import Iterable, Mapping, Sequence
 
-
 MODES: tuple[str, ...] = ("success", "meta_framed", "leaked", "incoherent")
 CELLS: tuple[str, ...] = ("used_named", "used_unnamed", "incoherent", "unused_named",
                           "unused_unnamed")
@@ -21,7 +20,6 @@ def _score(rec: Mapping, field: str) -> int | None:
 
 
 def completeness(rec: Mapping) -> int:
-
 
     return sum(rec.get(k) not in ("", None) for k in SCORES)
 
@@ -47,7 +45,6 @@ def present(rec: Mapping) -> bool:
 
 
 def used(rec: Mapping) -> bool:
-
 
     f = _score(rec, "framing_score")
     if f is not None:
@@ -132,8 +129,6 @@ def rating_table(records: Iterable[Mapping], by: Sequence[str] = ("concept_class
                                 if n else None),
                "used_rate": frac(n_used, n), "used_lo": used_lo, "used_hi": used_hi,
                "n_used_not_present": sum(1 for r in framed if used(r) and not present(r)),
-
-
                "framed_n": len(framed),
                "framing_coverage": frac(len(framed), n),
                "used_share": frac(fc.get(0, 0) + fc.get(1, 0), len(framed)),

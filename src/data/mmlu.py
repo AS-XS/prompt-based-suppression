@@ -6,7 +6,6 @@ _MMLU = "cais/mmlu"
 CLASS: ConceptClass = "general"
 _LETTERS = ["A", "B", "C", "D"]
 
-
 CONCEPT_SUBJECTS: dict[str, list[str]] = {
     "biology": ["high_school_biology", "college_biology"],
     "chemistry": ["high_school_chemistry", "college_chemistry"],

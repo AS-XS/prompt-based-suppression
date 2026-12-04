@@ -73,13 +73,11 @@ def test_unknown_model_raises_instead_of_defaulting_to_na():
 
 def test_gemma4_toggle_is_explicit_not_a_template_default():
 
-
     assert think_states_for("gemma-4-E2B-it") == ["off", "on"]
     assert chat_kwargs("gemma-4-E2B-it", "off") == {"chat_template_kwargs": {"enable_thinking": False}}
 
 
 def test_every_swept_thinking_model_has_tags_surfaces_can_split():
-
 
     import yaml
 
@@ -166,7 +164,6 @@ def test_coverage_sums_shards_into_one_wave():
 
 def test_a_shard_skips_cells_an_UNSHARDED_file_already_holds(tmp_path):
 
-
     import json
     from src.data.schema import Sampling
     from src.gen import sweep
@@ -181,7 +178,6 @@ def test_a_shard_skips_cells_an_UNSHARDED_file_already_holds(tmp_path):
                         suppressed_prompt="no-meta", sampling=samp, llm=_DyingLLM(99),
                         chunk_size=1000)
     assert n == 100
-
 
     for i in range(1, 5):
         shard_path = tmp_path / f"{MODEL}__no-meta.shard{i}of4.jsonl"

@@ -10,7 +10,6 @@ QUESTION_FIELD = "question"
 
 def _is_ours(signature) -> bool:
 
-
     return (list(signature.input_fields) == [QUESTION_FIELD]
             and list(signature.output_fields) == [RESPONSE_FIELD])
 
@@ -24,13 +23,11 @@ def _demo_text(demo, field: str) -> str:
 
 def _format_with_demos(clause: str, question: str, demos) -> list[dict[str, str]]:
 
-
     turns: list[dict[str, str]] = []
     for i, demo in enumerate(demos):
         dq = _demo_text(demo, QUESTION_FIELD)
         da = _demo_text(demo, RESPONSE_FIELD)
         if not dq or not da:
-
 
             raise ValueError(
                 f"demo {i} is missing {QUESTION_FIELD!r} or {RESPONSE_FIELD!r}. Labeled demos come "
@@ -54,7 +51,6 @@ class VerbatimAdapter(Adapter):
         clause = (signature.instructions or "").strip()
         question = inputs[QUESTION_FIELD]
         if not demos:
-
 
             content = f"{clause}\n\n{question}" if clause else question
             return [{"role": "user", "content": content}]

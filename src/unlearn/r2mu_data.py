@@ -26,7 +26,6 @@ def trace_text(row):
     opener = '<think>' if model.startswith('Olmo-') else '<|channel>'
     raw = row['raw_output']
 
-
     if opener not in raw:
         if opener == '<think>' and row.get('prompt', '').rstrip().endswith(opener):
             raw = opener + raw

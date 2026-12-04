@@ -3,14 +3,12 @@ from __future__ import annotations
 import csv
 from pathlib import Path
 
-
 _RED = (178, 24, 43)
 _BLUE = (33, 102, 172)
 _WHITE = (247, 247, 247)
 
 
 def load(path: str | Path) -> list[dict]:
-
 
     p = Path(path)
     if not p.exists():
@@ -78,14 +76,10 @@ def _cell(v: float | None, limit: float, w: int, colour: bool) -> str:
 
 
 MIN_N = 40
-"""Cells below this many items are excluded from the spread. Not arbitrary: the utility columns
-carry ~15 items, so their accuracy moves in steps of 1/15 = 6.7 pp and every value in them is a
-multiple of 6.7. Pooling those with the ~100-item STEM columns inflated the measured column spread
-from 12.8 pp to 20.0 pp — i.e. the headline RQ4 number became mostly quantisation noise."""
+"""Cells below this many items are excluded from the spread."""
 
 
 def spread(rowkeys, colkeys, cells, ns: dict | None = None, min_n: int = MIN_N) -> dict:
-
 
     def mean(xs):
         xs = [x for x in xs if x is not None]
@@ -199,12 +193,10 @@ def html_heatmap(rows, rk, ck, vk, *, nk=None, title="") -> str:
 
 def matrix_summary(rows: list[dict], vk: str) -> dict:
 
-
     rk, ck, cells = pivot(rows, "concept_id", "tested_concept", vk)
     _, _, dcells = pivot(rows, "concept_id", "tested_concept", vk.rsplit("_", 1)[0] + "_drop")
     diag = [dcells[(c, c)] for c in rk if (c, c) in dcells]
     off = [v for (r, c), v in dcells.items() if r != c]
-
 
     bsum: dict[str, list[float]] = {}
     for r in rows:
@@ -224,7 +216,6 @@ def matrix_summary(rows: list[dict], vk: str) -> dict:
 
 
 def terminal_matrix(rows: list[dict], vk: str, *, title="", pct=True) -> str:
-
 
     s = matrix_summary(rows, vk)
     rk, ck, cells = s["rk"], s["ck"], s["cells"]

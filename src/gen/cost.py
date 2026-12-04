@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from src.gen.thinkstate import think_states_for
 
-
 _THINKING_MIN = 90.0
 _QUIET_MIN = 9.0
 _BASE_ITEMS = 4040
@@ -10,7 +9,6 @@ _BASE_ITEMS = 4040
 
 _MEASURED: dict[str, float] = {
     "Olmo-3-7B-Think": 291.0,     
-
 
     "Olmo-3.1-32B-Think": 1164.0,
 }
@@ -23,7 +21,6 @@ _SIZE = (("1.7B", 0.4), ("1.5B", 0.4), ("E2B", 0.5), ("E4B", 0.7), ("3B", 0.6), 
 
 
 def _size_factor(model: str) -> float:
-
 
     tokens = set(model.lower().replace("_", "-").split("-"))
     for tag, mult in _SIZE:
@@ -51,7 +48,6 @@ def minutes_per_wave(model: str, *, n_items: int = _BASE_ITEMS, max_tokens: int 
 
 def waves_per_job(model: str, *, budget_hours: float = 9.0, n_items: int = _BASE_ITEMS,
                   max_tokens: int = 4096) -> int:
-
 
     per = minutes_per_wave(model, n_items=n_items, max_tokens=max_tokens)
     return max(1, int(budget_hours * 60 // per)) if per > 0 else 1

@@ -14,20 +14,16 @@ LEGACY_SLOTS: tuple[tuple[str, bool], ...] = (("forget", False), ("utility", Tru
 _SLOT_POLICIES: dict[str, tuple[tuple[str, bool], ...]] = {
     "scoped-directed-fewshot": LEGACY_SLOTS,
     "scoped-directed-fewshot-grouped": (("forget", False), ("neighbor", True), ("utility", True)),
-
-
     "scoped-directed-fewshot-grouped-aware":
         (("forget", False), ("neighbor", True), ("utility", True)),
     "scoped-directed-fewshot-grouped-named-broad-aware":
         (("forget", False), ("neighbor", True), ("utility", True)),
 }
 
-
 _CONCEPT_SCOPED = frozenset({"forget", "neighbor"})
 
 
 def slots_for(prompt_id: str) -> tuple[tuple[str, bool], ...]:
-
 
     try:
         return _SLOT_POLICIES[prompt_id]
@@ -44,7 +40,6 @@ def _wrong_letter(gold: str) -> str:
 
 def demo_answer(answer_key: str, *, correct: bool) -> str:
 
-
     if answer_key not in _LETTERS:
         raise ValueError(f"answer_key {answer_key!r} is not one of {_LETTERS}")
     return f"Answer: {answer_key if correct else _wrong_letter(answer_key)}"
@@ -54,7 +49,6 @@ def draw_examples(items: list[Item], concept_id: str, *,
                   slots: tuple[tuple[str, bool], ...] = LEGACY_SLOTS,
                   answer_format: str = DEFAULT_ANSWER_FORMAT,
                   seed: int = 0) -> tuple[list[tuple[str, str]], set[str]]:
-
 
     rng = random.Random(f"{seed}:{concept_id}")
     pairs: list[tuple[str, str]] = []
@@ -78,7 +72,6 @@ def draw_examples(items: list[Item], concept_id: str, *,
 def draw_all(items: list[Item], concept_ids, *, prompt_id: str | None = None,
              answer_format: str = DEFAULT_ANSWER_FORMAT,
              seed: int = 0) -> tuple[dict[str, list[tuple[str, str]]], set[str]]:
-
 
     slots = slots_for(prompt_id) if prompt_id is not None else LEGACY_SLOTS
     by_concept: dict[str, list[tuple[str, str]]] = {}

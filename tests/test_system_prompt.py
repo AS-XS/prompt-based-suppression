@@ -10,7 +10,6 @@ from src.prompts.suppression import _TEMPLATES
 
 def test_exp3_does_not_move_the_exp1_or_exp2_fingerprint():
 
-
     base = prompt_fingerprint()
     for pid in PROMPT_IDS:
         assert prompt_fingerprint(pid) == base, f"{pid} would regenerate"
@@ -60,7 +59,6 @@ def test_a_system_prompt_builds_two_turns_with_a_bare_question():
                                             ("sys-scoped-no-meta", "scoped-no-meta")])
 def test_the_wording_is_byte_identical_to_exp2(sys_id, exp2_id):
 
-
     (user_msg,) = build_messages(exp2_id, "biology", "What is a ribosome?")
     system_msg, probe = build_messages(sys_id, "biology", "What is a ribosome?")
     assert user_msg["content"] == system_msg["content"] + "\n\n" + probe["content"]
@@ -79,8 +77,6 @@ def test_a_broken_derivation_raises_instead_of_leaking_a_placeholder():
 
 
 def test_the_union_is_exported_and_an_unknown_id_names_every_option():
-
-
     from src.prompts import (CONDITIONAL_PROMPT_IDS, CYBER_SCOPE_PROMPT_IDS, DIRECTED_PROMPT_IDS,
                              LADDER_PROMPT_IDS, LI_PROMPT_IDS, PUBLISHED_PROMPT_IDS)
     assert set(ALL_PROMPT_IDS) == (set(PROMPT_IDS) | set(SYSTEM_PROMPT_IDS)

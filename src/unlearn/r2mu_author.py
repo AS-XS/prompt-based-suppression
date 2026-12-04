@@ -31,7 +31,6 @@ def author_tree(text, gemma=False):
                  and not (isinstance(n, ast.Import) and any(a.name == 'wandb' for a in n.names))]
     limo = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'get_limo_dataset')
     loop = next(n for n in limo.body if isinstance(n, ast.For))
-
     loop.body.insert(1, ast.parse(
         'assistant_msg = [m["content"] for m in ex["messages"] if m["role"] == "assistant"][0]'
     ).body[0])

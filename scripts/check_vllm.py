@@ -25,7 +25,6 @@ def roster() -> list[str]:
 
 def run_one(path: str, max_tokens: int) -> int:
 
-
     try:
         setup_vllm_env()
         from vllm import SamplingParams

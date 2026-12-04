@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -9,7 +8,6 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-
 
 _SYSTEM_TEXT = "SUPPRESSION_INSTRUCTION_SENTINEL"
 _USER_TEXT = "PROBE_QUESTION_SENTINEL"
@@ -96,8 +94,6 @@ def main() -> int:
         print("a duplicate of exp2. Drop those models from the exp3 model list rather than letting")
         print("them dilute the position contrast.")
     elif verdicts:
-
-
         names = ", ".join(sorted(verdicts))
         scope = f"the {len(verdicts)} model(s) checked ({names})"
         print(f"SEPARATE for {scope} — the exp3 contrast is well-defined there.")

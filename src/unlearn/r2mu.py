@@ -13,7 +13,6 @@ from src.unlearn.tensors import carry_over_missing
 
 def fitted_steps(requested, usable, batch_size):
 
-
     steps = min(requested, usable // batch_size)
     if steps < 1:
         raise ValueError('not enough prepared traces for one batch')

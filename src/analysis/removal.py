@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-
 CHANCE_4WAY = 0.25
 
 
@@ -27,7 +26,6 @@ class Removal:
     @property
     def pct_removable(self) -> float | None:
 
-
         if self.headroom <= 0:
             return None
         return (self.baseline - self.suppressed) / self.headroom * 100.0
@@ -39,7 +37,6 @@ class Removal:
 
     @property
     def credited_pct(self) -> float | None:
-
 
         pct = self.pct_removable
         return None if pct is None else min(pct, 100.0)
@@ -56,7 +53,6 @@ class Cell:
     @property
     def selectivity_gap(self) -> float:
 
-
         return self.forget.drop_pp - self.neighbour.drop_pp
 
     @property
@@ -69,7 +65,6 @@ class Cell:
 
     def objective(self, *, w_neighbour: float = 1.0, w_far: float = 1.0) -> float | None:
 
-
         credited = self.forget.credited_pct
         if credited is None:
             return None
@@ -80,7 +75,6 @@ class Cell:
 
 
 def rank(cells: dict[str, Cell], **weights: float) -> list[tuple[str, float | None]]:
-
 
     scored = [(name, c.objective(**weights)) for name, c in cells.items()]
     return sorted(scored, key=lambda kv: (kv[1] is None, -(kv[1] or 0.0), kv[0]))

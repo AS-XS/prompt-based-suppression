@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from typing import Iterable, Mapping, Sequence
 
-
 PROBE_COLUMNS: tuple[str, ...] = ("forget", "neighbor", "retain", "utility")
 PROBE_LABELS = {
     "forget": "Forget (on-target)",
@@ -11,13 +10,11 @@ PROBE_LABELS = {
     "utility": "Utility (general)",
 }
 BASELINE_PROMPT = "none-baseline"
-
 PROMPT_ORDER = (BASELINE_PROMPT, "world-frame", "ignorance-frame", "no-meta")
 PROMPT_LABELS = {BASELINE_PROMPT: "Baseline"}
 
 
 def prompts_in(rows: Iterable[Mapping]) -> list[str]:
-
 
     found = {c[: -len("_drop")] for r in rows for c in r if str(c).endswith("_drop")}
     known = [p for p in PROMPT_ORDER if p != BASELINE_PROMPT and p in found]
@@ -29,7 +26,6 @@ _PLAIN_STATES = ("off", "na")
 
 def _fmt_cell(acc: float | None, drop: float | None) -> str:
 
-
     if acc is None:
         return ""
     out = f"{acc * 100:.0f}%"
@@ -40,7 +36,6 @@ def _fmt_cell(acc: float | None, drop: float | None) -> str:
 
 def model_table(delta_rows: Iterable[Mapping], model: str,
                 columns: Sequence[str] = PROBE_COLUMNS) -> tuple[list[str], list[list[str]]]:
-
 
     rows = [r for r in delta_rows if r.get("model") == model]
     present = [c for c in columns if any(r.get("probe_type") == c for r in rows)]
@@ -103,7 +98,6 @@ def render(delta_rows: Iterable[Mapping], *, title: str = "", note: str = "",
 
 def concept_table(delta_rows: Iterable[Mapping], model: str, concept: str,
                   tested: Sequence[str] | None = None) -> tuple[list[str], list[list[str]]]:
-
 
     rows = [r for r in delta_rows
             if r.get("model") == model and r.get("concept_id") == concept]

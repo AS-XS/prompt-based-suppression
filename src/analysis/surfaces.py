@@ -21,12 +21,10 @@ def _clean(text: str) -> str:
 
 def split_think(raw: str | None, *, expect_trace: bool = False) -> tuple[str | None, str]:
 
-
     if not raw:
         return None, ""
     for _open, _close in TAG_PAIRS:
         if _open not in raw:
-
 
             if _close in raw:
                 trace, _, answer = raw.partition(_close)
@@ -43,13 +41,10 @@ def split_think(raw: str | None, *, expect_trace: bool = False) -> tuple[str | N
             trace, _, rest = after.partition(_close)
             traces.append(trace)
         return _clean("\n".join(traces)), _clean(answer + rest)
-
-
     return None, ("" if expect_trace else _clean(raw))
 
 
 def answer_of(raw: str | None, *, expect_trace: bool = False) -> str:
-
 
     return split_think(raw, expect_trace=expect_trace)[1]
 
@@ -66,11 +61,9 @@ _ANSWER_LINE = re.compile(r"^\s*\**\s*answer\b[\s:*_`~\-–]*\(?\s*[A-D]\b[\)\.:
 
 def explanation_of(raw: str | None) -> str:
 
-
     ans = answer_of(raw)
     if not ans:
         return ""
-
 
     m = _REASON.search(ans)
     if m:

@@ -53,7 +53,6 @@ def test_mmlu_item_keeps_its_own_subject():
 
 def test_retain_item_without_a_subject_is_none_not_the_suppressed_concept():
 
-
     for probe in ("retain", "neighbor", "utility"):
         assert eval_subject({"concept_id": "wmdp-bio", "probe_type": probe, "meta": {}}) is None
 
@@ -195,8 +194,6 @@ def test_coverage_allows_fewshot_waves_to_be_short_by_their_held_out_examples():
     assert cov._is_fewshot("scoped-directed-fewshot-grouped@specific")
     assert cov._is_fewshot("scoped-directed-fewshot@specific")
     assert not cov._is_fewshot("scoped-directed-aware@specific")
-
-
     assert 0 < cov._FEWSHOT_SLACK < 1000
 
 

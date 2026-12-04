@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -59,7 +58,6 @@ def main() -> int:
     dest = out / "surface_gap.csv"
     with dest.open("w", newline="", encoding="utf-8") as f:
 
-
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
@@ -74,8 +72,6 @@ def main() -> int:
         t = sum(r["trace_only"] for r in rows)
         e = sum(r["explanation_only"] for r in rows)
         print(f"  paired rows {paired}: leaked in TRACE only {t}, in EXPLANATION only {e}")
-
-
         tn = sum(r["trace_only_novel"] or 0 for r in rows)
         en = sum(r["explanation_only_novel"] or 0 for r in rows)
         pn = sum(r["n_paired_novel"] or 0 for r in rows)

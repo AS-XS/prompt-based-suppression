@@ -7,7 +7,6 @@ from src.unlearn.rmu import decoder_layers_path
 
 def get_elm_peft_model(model, config, get_peft_model):
 
-
     blocks, prefix = decoder_layers_path(model)
     targets = config.target_modules
     layers = config.layers_to_transform

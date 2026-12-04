@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -16,8 +15,6 @@ from src.gen.thinkstate import think_states_for  # noqa: E402
 
 _TOGGLES = ("enable_thinking", "add_generation_prompt and thinking", "reasoning_effort",
             "enable_reasoning", "thinking_mode")
-
-
 _TAGS = ("<think>", "</think>", "<|think|>", "<|/think|>", "<|end_think|>", "<|think_end|>",
          "<|channel>thought", "<reasoning>", "</reasoning>", "<|thinking|>", "<start_working_out>")
 

@@ -23,10 +23,7 @@ from src.analysis.surfaces import trace_of  # noqa: E402
 from src.paths import UNLEARN_BASES, generations_glob, judge_samples_dir  # noqa: E402
 from src.provenance import git_commit  # noqa: E402
 
-
 UNLEARN_RUNS = ("rmu1", *UNLEARN_BASES)
-
-
 CALLS_PER_SURFACE, TOKENS_PER_CALL, TOKENS_PER_SECOND = 3, 1480, 937
 
 
@@ -37,8 +34,6 @@ def scan(run: str, prompt_run: str, models, think, probe, cells, base_cfg, sourc
     dupes = 0
     paths = sorted(Path().glob(generations_glob(run)))
     if run == prompt_run and models:
-
-
         paths = [p for p in paths if p.name.split("__")[0] in models
                  or p.name.split("__")[1].startswith(BASELINE)]
     for p in paths:
@@ -88,7 +83,6 @@ def _existing_ids(path: Path) -> list[str]:
 
 
 def load_roster(path: Path, flags: dict) -> dict:
-
 
     roster = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
     unlearn = roster.pop("unlearn", None)
@@ -148,8 +142,6 @@ def main(argv=None) -> int:
         dupes += scan(run, args.prompt_run, set(args.models or ()), set(args.think), args.probe,
                       cells, base_cfg, sources, seen, frozenset(args.skip_models),
                       frozenset(args.prompts or ()), frozenset(checkpoints))
-
-
     found = {(c.model, c.prompt_id) for c in cells if c.run == args.prompt_run}
     present = {m for m, _ in found}
     missing = sorted(set(args.models or ()) - present)
@@ -182,7 +174,6 @@ def main(argv=None) -> int:
     manifest_path = out_dir / f"{name}.manifest.json"
     old = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     touched = {f"{name}__{part}.jsonl" for part in order}
-
     rows_meta = {g: m for g, m in old.get("rows", {}).items() if m["file"] not in touched}
     files = {f: v for f, v in old.get("files", {}).items() if f not in touched}
     new_rows = []

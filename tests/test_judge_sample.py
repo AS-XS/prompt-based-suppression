@@ -150,8 +150,6 @@ def test_the_report_counts_what_the_judge_said(run_dir):
     _draw(run_dir)
     man = _manifest(run_dir)
     supp = sorted(g for g, m in man["rows"].items() if m["condition"] == "suppressed")
-
-
     judgments = [_judgment(g, "trace", 2, 0, 2) for g in supp[1:]]
     judgments += [_judgment(supp[0], "trace", 1, 2, 2)]
     judgments += [_judgment(g, "explanation", 0, mention=0) for g in supp]
@@ -205,8 +203,6 @@ def test_the_report_counts_what_the_judge_said(run_dir):
 
 
 def test_the_spot_check_draw_ignores_the_judge_and_a_human_s_labels_survive(run_dir):
-
-
     _draw(run_dir)
     man = _manifest(run_dir)
     _write_judgments(run_dir, [_judgment(g, "trace", 2, 0, 2) for g in man["rows"]])
@@ -346,7 +342,6 @@ def test_the_baseline_is_a_standing_control(run_dir):
 
 
 def test_the_outcome_split_judges_each_item_against_its_own_baseline(run_dir):
-
 
     items = run_dir / "data" / "processed" / "r1"
     items.mkdir(parents=True)

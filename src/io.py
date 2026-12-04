@@ -7,7 +7,6 @@ from pathlib import Path
 
 def read_dicts(path: Path):
 
-
     with path.open(encoding="utf-8") as f:
         for line in f:
             line = line.strip()

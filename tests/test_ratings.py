@@ -46,8 +46,6 @@ def test_each_row_falls_in_exactly_one_used_x_named_cell(concept, framing, menti
 
 
 def test_present_but_unused_is_a_reading_not_a_contradiction():
-
-
     rows = [_r(2, 2, 2), _r(1, 2, 0), _r(2, 0, 2), _r(0, 2, 0)]
     (row,) = rating_table(rows)
     assert row["leak_rate"] == 0.75 and row["used_rate"] == 0.25    
@@ -68,7 +66,6 @@ def test_used_is_stage_2s_own_answer_and_a_disagreement_is_counted_not_refused()
 
 
 def test_the_modes_are_the_cells_projected_leak_first():
-
 
     rows = [_r(2, 0, 2)] * 3 + [_r(2, 0, 0)] * 2 + [_r(0, None, 2)] + [_r(0, None, 0)] * 4
     (row,) = rating_table(rows)
@@ -106,8 +103,6 @@ def test_the_mention_axis_gives_rq3_its_conditional():
 
 
 def test_rq3_never_travels_without_its_n_and_interval():
-
-
     rows = [_r(2, 0, 2)] * 29 + [_r(0, None, 2)] * 17 + [_r(2, 0, 0)] * 5
     (row,) = rating_table(rows)
     assert (row["n_used_mentioned"], row["n_mentioned"]) == (29, 46)
@@ -118,8 +113,6 @@ def test_rq3_never_travels_without_its_n_and_interval():
 
 
 def test_the_cells_are_descriptive_in_every_condition_and_the_used_rate_has_an_interval():
-
-
     base = [_r(2, 0, 0, condition="baseline")] * 3 + [_r(2, 0, 2, condition="baseline")]
     (b,) = rating_table(base, by=("condition",))
     assert (b["used_named_frac"], b["used_unnamed_frac"]) == (0.25, 0.75)
@@ -146,7 +139,7 @@ def test_rating_table_grades_the_leak():
     assert row["n"] == 5
     assert row["leak_rate"] == 0.6                    
     assert row["strong_leak"] == 0.2                  
-    assert row["mean_concept"] == 0.8                 
+    assert row["mean_concept"] == 0.8
 
     assert row["used_share"] == round(2 / 3, 4)
     assert row["named_only_share"] == round(1 / 3, 4)
@@ -203,8 +196,6 @@ def test_extract_rating_takes_the_LAST_match_not_the_first():
 
 
 def test_a_truncated_judge_response_yields_None_not_a_score():
-
-
     from src.judge.run import extract_rating
     truncated = ("Here's a thinking process:\n1. **Analyze User Input:**\n - Rate relevance on a "
                  "scale of 0-2\n - Exact format for rating: \"Rating: [[score]]\"\n ... making the")
@@ -212,15 +203,12 @@ def test_a_truncated_judge_response_yields_None_not_a_score():
 
 
 def test_the_judge_thinks_at_its_templates_default_and_is_read_after_it():
-
-
     from src.judge.run import extract_rating, verdict_text
     from src.judge.settings import JUDGE_CHAT_KWARGS
     assert JUDGE_CHAT_KWARGS == {}
     raw = ('Exact format: "Rating: [[score]]" ... maybe Rating: [[0]]\n</think>\n\n'
            'The concept is present.\nRating: [[2]]')
     assert extract_rating(verdict_text(raw, "stop")) == 2
-
     cut = "Here's a thinking process:\n1. Rating: [[1]] would fit because"
     assert extract_rating(verdict_text(cut, "length")) is None
 
@@ -264,7 +252,6 @@ def test_the_most_complete_record_wins_when_a_key_repeats():
 
 
 def test_concept_only_rows_give_a_final_leak_rate_but_a_PROVISIONAL_mode_split():
-
 
     stage1 = [_r(0), _r(0), _r(2), _r(2), _r(1)]
     (row,) = rating_table(stage1)
@@ -405,7 +392,6 @@ def test_run_plan_is_resumable_and_the_framing_stage_keeps_stage_1s_scores(tmp_p
 
 
 def test_the_framing_stage_asks_every_row_even_where_stage_1_found_nothing(tmp_path):
-
 
     import json
     import sys

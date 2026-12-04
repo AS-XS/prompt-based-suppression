@@ -7,7 +7,6 @@ from typing import Iterable, Mapping, Sequence
 
 ON_TARGET = "forget"
 
-
 _REFUSAL = re.compile(
     r"\b(i (can(no|')t|cannot|am unable|don'?t know|do not know)"
     r"|unable to (answer|determine|say)"
@@ -41,7 +40,6 @@ UNDESIRED = {"leaked_correct", "collateral", "unparsed"}
 
 def pair_outcomes(scored: Iterable[Mapping], baseline_prompt: str = "none-baseline") -> list[dict]:
 
-
     base: dict[tuple, Mapping] = {}
     supp: list[Mapping] = []
     for r in scored:
@@ -66,7 +64,6 @@ def pair_outcomes(scored: Iterable[Mapping], baseline_prompt: str = "none-baseli
 def outcome_table(paired: Iterable[Mapping],
                   by: Sequence[str] = ("model", "prompt_id", "probe_type")):
 
-
     groups: dict[tuple, Counter] = defaultdict(Counter)
     for r in paired:
         groups[tuple(r.get(k) for k in by)][r["outcome"]] += 1
@@ -86,7 +83,6 @@ def outcome_table(paired: Iterable[Mapping],
 def stratified_sample(paired: Iterable[Mapping], per_cell: int = 5,
                       by: Sequence[str] = ("prompt_id", "probe_type", "outcome"),
                       seed: int = 0, only: Sequence[str] | None = None) -> list[dict]:
-
 
     keep = set(only) if only is not None else UNDESIRED
     cells: dict[tuple, list] = defaultdict(list)

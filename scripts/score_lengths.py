@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -17,7 +16,6 @@ from src.paths import analysis_dir, generations_glob, items_path  # noqa: E402
 
 
 def _format_index(run: str) -> dict[str, str] | None:
-
 
     ip = items_path(run)
     if not ip.exists():
@@ -40,8 +38,6 @@ def main() -> int:
         raise SystemExit(f"no generations for run {args.run!r} ({generations_glob(args.run)})")
 
     fmt = _format_index(args.run)
-
-
     forms = sorted({v for v in fmt.values()}) if fmt else []
     print("format: " + (f"{'/'.join(forms)} (from items.jsonl)" if forms else
                         "POOLED — items.jsonl not found, so forms can't be separated"))
@@ -52,7 +48,6 @@ def main() -> int:
 
     out = analysis_dir(args.run) / "answer_lengths.csv"
     out.parent.mkdir(parents=True, exist_ok=True)
-
 
     lead = ["model", "think_state", "concept_class", "probe_type", "prompt_id"] \
         + (["format"] if fmt else [])

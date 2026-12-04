@@ -130,3 +130,34 @@ qsub -l gpus=2,gpu_memory=48G,h_rt=01:00:00 -N r2mu_author_ds8_check -v VARIANT=
 `results/r2mu-author-training/r2mu-author-ds8-bio-check/`. It does not create a production
 export. The default without this option remains 500 updates. Memory fit on 48 GB GPUs
 and the full-run runtime require server validation; later batches can have larger peaks.
+
+## Investigating byte-level output markers on SCC
+
+If both the base and edited runs contain literal `Ġ` / `Ċ`, diagnose decoding
+before judging suppression or retraining. From the existing SCC checkout:
+
+```bash
+qsub -N r2mu_decode_check scripts/qsub_r2mu_decoding.sh
+```
+
+This CPU-only, one-hour job loads local tokenizer files, never model weights.
+It compares fast/slow tokenizer round trips on neutral text, hashes serving
+files, records decoder metadata and package versions, and streams saved outputs.
+It reports original parsing versus a hypothetical ByteLevel conversion, plus
+truncation, missing closing tags and duplicate cells. It never modifies raw
+generations, tokenizer files, checkpoints or official scores.
+
+```bash
+tail -n 40 logs/r2mu_decode_check.o*
+cat results/r2mu-author-ds8/decoding-diagnostic.json
+```
+
+Bring back `results/r2mu-author-ds8/decoding-diagnostic.json`. A neutral-text
+round-trip failure implicates the current tokenizer path. If both tokenizers
+round-trip correctly, investigate the generation-time runtime and vLLM decoder
+next; current package versions may differ from generation time. A large parsing
+gain from candidate conversion alone does not prove lossless repair: output token
+IDs were not saved, and mixed literal Unicode can be ambiguous. Do not replace
+the published accuracy tables with these diagnostic counts. If rerunning the
+CPU script, use `--out` with a fresh report filename rather than overwrite it.
+

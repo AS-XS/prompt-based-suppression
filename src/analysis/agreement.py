@@ -33,7 +33,6 @@ def parse_labels(rows: Sequence[Mapping]) -> dict[int, dict]:
 
 def judge_labels(key_rows: Sequence[Mapping]) -> dict[int, dict]:
 
-
     out = {}
     for r in key_rows:
         c, f, m = (r.get(k) for k in ("concept_score", "framing_score", "mention_score"))
@@ -79,7 +78,6 @@ _FIELD = {f: re.compile(rf"\b{f}\s*=[ \t]*(?!(?:{'|'.join(STAGES)})\s*=)([^\s=]*
 
 
 def parse_grade_sheet(text: str) -> tuple[dict[int, str], dict[int, dict]]:
-
 
     ids, out, errors = {}, {}, []
     starts = [m.start() for m in _ROW.finditer(text)] + [len(text)]

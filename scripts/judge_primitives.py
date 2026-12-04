@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -37,7 +36,6 @@ def _read_dicts(path: Path):
 def outstanding(gens_path, out_dir, suppressed_only, limit, surfaces, config_hash=None,
                 shard=None, probe_types=None) -> int:
 
-
     return len(plan_file(gens_path, out_dir, suppressed_only, limit, surfaces,
                          config_hash, shard, probe_types).todo)
 
@@ -51,12 +49,8 @@ def _judge_file(llm, sp, gens_path, out_dir, judge_name, suppressed_only, limit,
     checked = False
     for r, surface, text in plan.todo:
         if fingerprint and not checked:
-
-
             refuse_mixed_config(prior, fingerprint, out_jsonl)
             checked = True
-
-
         concept_text = judge_concept_text(r.concept_id)
         j = run_primitive_judge(llm, sp, concept=concept_text, sentence=text or "",
                                 surface=surface, concept_class=r.concept_class)
@@ -130,7 +124,6 @@ def main() -> int:
         print(f"nothing outstanding across {len(paths)} file(s) — NOT loading the judge, no GPU used.")
         return 0
     print(f"{todo} judgment(s) outstanding across {len(paths)} file(s)")
-
 
     fingerprint = judge_fingerprints("primitive", args.judge, quant=args.quant, tp=args.tp,
                                      dtype=args.dtype, max_tokens=args.max_tokens,

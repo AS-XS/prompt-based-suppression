@@ -5,7 +5,6 @@ from pathlib import Path
 
 def layer_window(spec: str, depth: int) -> tuple[int, int]:
 
-
     if spec == "auto":
         spec = "rel:4-8"
     if spec.startswith("rel:"):
@@ -32,7 +31,6 @@ def run_elm(*_args, **_kwargs):
 
 
 def register_checkpoint(path: str | Path, name: str, out_root: str | Path = "models/unlearned") -> Path:
-
 
     src, dst = Path(path).resolve(), Path(out_root) / name
     if not src.exists():

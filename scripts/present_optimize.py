@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -48,7 +47,6 @@ def _rows(paths: list[Path]) -> tuple[list[dict], list[dict], list[tuple]]:
     real, dry, bad = [], [], []
     for p in sorted(paths):
 
-
         try:
             raw = p.read_text(encoding="utf-8")
             payload = json.loads(raw)
@@ -60,8 +58,6 @@ def _rows(paths: list[Path]) -> tuple[list[dict], list[dict], list[tuple]]:
             bad.append((p, f"unreadable: {e}"))
             continue
         if str(payload.get("status", "")).startswith("seed-only"):
-
-
             bad.append((p, f"seed-only bank (seed {payload.get('seed_score')}) — the search did "
                            f"not finish; re-run it, do not read it as a null"))
             continue
@@ -166,10 +162,7 @@ def main() -> int:
     out = Path(args.out) if args.out else presentation_dir(args.run) / "optimize.md"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("".join(parts), encoding="utf-8")
-
-
     if real and not args.no_png:
-
 
         try:
             from src.analysis.figures import table_png

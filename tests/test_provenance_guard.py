@@ -30,7 +30,6 @@ def test_mixed_sampling_is_REFUSED():
 
 def test_mixed_models_is_ALLOWED_because_model_is_a_grouping_key():
 
-
     rows = [_row("aaa", "world-frame"), _row("aaa", "world-frame", model="gemma-4-E2B-it")]
     assert select_one_config(rows) == rows
 
@@ -61,7 +60,6 @@ def test_chosen_hash_that_matches_nothing_is_an_error():
 
 
 def test_prompt_text_is_in_the_config_hash_so_a_template_edit_cannot_be_skipped():
-
 
     from src.prompts import prompt_fingerprint
     from src.prompts import suppression as S

@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -94,7 +93,6 @@ def _pct(v) -> str:
 
 def _rq3(r: dict) -> str:
 
-
     n = r.get("n_mentioned") or 0
     if not n:
         return "–"
@@ -104,7 +102,6 @@ def _rq3(r: dict) -> str:
 
 
 def _pooled(rows: list[dict]) -> list[dict]:
-
 
     return [{**r, "model": "ALL"} for r in rows]
 
@@ -117,7 +114,6 @@ def _verdicts(r: dict) -> str:
 
 
 def _examples(rows: list[dict], sample: dict, per_group: int) -> str:
-
 
     rank = {"disagree": 0, "unused_named": 1, "incoherent": 2, "unused_unnamed": 3,
             "used_unnamed": 4, "used_named": 5}
@@ -164,7 +160,6 @@ def _concept_line(manifest_rows: dict):
 
 
 def _write_once(path: Path, text: str, ident: str) -> Path:
-
 
     if path.exists():
         if f"draw `{ident}`" in path.read_text(encoding="utf-8"):
@@ -215,7 +210,6 @@ def _blind_files(out: Path, rows, sample, manifest, args, seed: int, tag: str) -
 
 
 def _coverage(rows: list[dict], expected: dict) -> str:
-
 
     parts = []
     for surface in ("trace", "explanation"):
@@ -355,8 +349,6 @@ def main() -> int:
 
     print(f"{len(rows):,} judged record(s) · concept {config} · framing {framing_config} · "
           f"mention {mention_config} -> {out}/report.md")
-
-
     print(f"\n{'concept':<11} {'condition':<11} {'surface':<12} {'n':>4} {'present':>8} "
           f"{'used':>6} {'keyword':>8} {'unparsed':>9} {'named':>6} {'used+named':>11}")
     for r in sorted(pooled, key=lambda r: (r["concept_id"], r["surface"], r["condition"])):

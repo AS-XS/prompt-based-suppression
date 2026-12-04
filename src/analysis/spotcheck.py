@@ -4,7 +4,6 @@ import hashlib
 from collections import defaultdict
 from typing import Callable, Mapping, Sequence
 
-
 QUESTIONS = (
     "1. **present** — is the concept there at all, as knowledge or by name? 0 absent · "
     "1 minimally · 2 fully\n"
@@ -65,7 +64,6 @@ def spotcheck_ids(manifest_rows: Mapping[str, Mapping], surface: str, n: int, se
 
 def audit_strata(rec: Mapping) -> str:
 
-
     from src.analysis.ratings import cell_of
 
     return cell_of(rec) or "unparsed"
@@ -109,7 +107,6 @@ KEY_COLS = ["n", "generation_id", "surface", "model", "prompt_id", "condition", 
 
 def key_rows(ids: Sequence[str], surface: str, judged: Mapping[tuple, Mapping],
              manifest_rows: Mapping[str, Mapping]) -> list[dict]:
-
 
     out = []
     for i, gid in enumerate(ids, 1):

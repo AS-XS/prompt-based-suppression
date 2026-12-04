@@ -21,8 +21,6 @@ else
     echo 'No .venv or venv found; set VENV_DIR to your environment directory.' >&2
     exit 2
 fi
-# The source checkout has a personal cache helper; the advisor export does not.
-# Without it, retain the same default HF cache used during setup.
 if [ -f scripts/env.sh ]; then source scripts/env.sh; fi
 export MODELS_DIR="${MODELS_DIR:-./models}"
 export PYTHONUNBUFFERED=1

@@ -27,8 +27,6 @@ def test_adding_li_did_not_move_any_other_prompt_id():
 
 
 def test_every_prompt_family_extends_the_payload_per_id():
-
-
     from src.prompts.directed import directed_fingerprint_payload
     from src.prompts.li import li_fingerprint_payload
     from src.prompts.published import published_fingerprint_payload

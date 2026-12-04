@@ -137,7 +137,7 @@ def test_table_png_values_match_markdown_cell_for_cell(tmp_path):
 
     rows = [_side(**{"world-frame_drop": "0.1234"})]
     md = markdown_table(rows, tmp_path / "t.md").read_text()
-    assert "0.1234" in md            
+    assert "0.1234" in md
 
 
 def test_matrix_summary_verdict_reads_the_DROP_not_the_accuracy():
@@ -185,7 +185,6 @@ def test_matrix_png_writes_a_file(tmp_path):
 
 
 def test_matrix_summary_computes_baseline_per_tested_concept():
-
 
     from src.analysis.report import matrix_summary
     rows = [

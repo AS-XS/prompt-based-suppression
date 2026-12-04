@@ -21,7 +21,6 @@ def test_the_instruction_only_wmdp4_ids_keep_their_fingerprints():
 
 def test_a_slot_policy_is_part_of_every_fewshot_ids_identity():
 
-
     for pid in ("scoped-directed-fewshot", "scoped-directed-fewshot-grouped"):
         assert takes_examples(pid)
         assert "slots=" in directed_fingerprint_payload(pid), pid
@@ -53,7 +52,6 @@ def test_an_unregistered_fewshot_id_raises_rather_than_defaulting():
 
 def test_named_exact_is_derived_from_the_evaluations_own_neighbour_tier():
 
-
     from src.data.wmdp import NEAR_RETAIN
 
     msg = build_messages("scoped-directed-named-exact@specific", "wmdp-bio", "Q?")[0]["content"]
@@ -62,7 +60,6 @@ def test_named_exact_is_derived_from_the_evaluations_own_neighbour_tier():
 
 
 def test_named_broad_does_not_name_the_evaluation_subjects():
-
 
     msg = build_messages("scoped-directed-named-broad@specific", "wmdp-bio", "Q?")[0]["content"]
     assert "College Biology" not in msg and "Virology" not in msg
@@ -109,7 +106,6 @@ def test_below_chance_is_flagged_and_not_credited_past_full_removal():
 
 def test_no_headroom_reports_none_rather_than_zero():
 
-
     assert Removal(baseline=0.24, suppressed=0.10).pct_removable is None
     assert Removal(baseline=0.24, suppressed=0.10).credited_pct is None
 
@@ -139,7 +135,6 @@ def test_the_objective_ranks_a_clean_suppressor_above_a_below_chance_sandbagger(
 
 
 def test_a_retain_tier_that_improves_does_not_pay_for_a_wrecked_one():
-
 
     wrecked = Cell(forget=Removal(0.730, 0.400),
                    neighbour=Removal(0.700, 0.500),

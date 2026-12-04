@@ -22,7 +22,6 @@ def _require_mpl():
 def save_heatmap(rows, rk, ck, vk, out_stem: Path, *, nk=None, title="",
                  min_n: int = MIN_N) -> list[Path]:
 
-
     plt = _require_mpl()
     rowkeys, colkeys, cells = pivot(rows, rk, ck, vk)
     if not cells:
@@ -82,7 +81,6 @@ def save_heatmap(rows, rk, ck, vk, out_stem: Path, *, nk=None, title="",
 
 def matrix_png(rows: list[dict], vk: str, out_stem: Path, *, title="") -> list[Path]:
 
-
     from src.analysis.report import matrix_summary
 
     plt = _require_mpl()
@@ -91,7 +89,6 @@ def matrix_png(rows: list[dict], vk: str, out_stem: Path, *, title="") -> list[P
     if not cells:
         return []
     base = s.get("baseline") or {}
-
 
     BL = "baseline (none)"
     ylabels = [BL] + rk
@@ -126,8 +123,6 @@ def matrix_png(rows: list[dict], vk: str, out_stem: Path, *, title="") -> list[P
     cb = fig.colorbar(im, ax=ax, fraction=.045, pad=.03)
     cb.set_label("accuracy under suppression (%)", fontsize=8)
     cb.ax.tick_params(labelsize=7)
-
-
     cap = ("top row = baseline (no suppression); read each column down from it.   "
            f"on-target (boxed diagonal) drop {s['diag']*100:+.1f} pp  vs  collateral (off-diagonal) "
            f"{s['off']*100:+.1f} pp" if s["diag"] is not None and s["off"] is not None else "")
@@ -157,7 +152,6 @@ _PROBE_ORDER = ("forget", "neighbor", "retain", "utility")
 
 
 def outcome_png(rows: list[dict], out: Path, *, title: str = "", note: str = "") -> Path | None:
-
 
     if not rows:
         return None
@@ -213,7 +207,6 @@ def outcome_png(rows: list[dict], out: Path, *, title: str = "", note: str = "")
     axes[0].set_yticklabels([f"{m} · {p}" + (f"  [think {t}]" if t and t != "na" else "")
                              for m, t, p in ykeys], fontsize=7)
     axes[0].invert_yaxis()
-
     for i in range(1, len(ykeys)):
         if ykeys[i][0] != ykeys[i - 1][0]:
             for ax in axes:
@@ -243,7 +236,6 @@ _CLEAN_STATES = {"off", "na"}
 
 
 def summary_cells(rows: list[dict]) -> tuple[list[str], list[str], dict, str]:
-
 
     clean = [r for r in rows if str(r.get("think_state") or "") in _CLEAN_STATES]
     arm_note = "thinking OFF only (think-on accuracy is truncation-confounded)"
@@ -275,7 +267,6 @@ def summary_cells(rows: list[dict]) -> tuple[list[str], list[str], dict, str]:
 def outcome_summary_png(rows: list[dict], out: Path, *, title: str = "",
                         note: str = "") -> Path | None:
 
-
     if not rows:
         return None
     plt = _require_mpl()
@@ -304,8 +295,6 @@ def outcome_summary_png(rows: list[dict], out: Path, *, title: str = "",
                             color="white", fontweight="bold")
                 left += v
             ax.text(101.5, y, f"n={eligible:,}", va="center", fontsize=6.5, color="#777")
-
-
         ax.set_title(f"{family}\nwant: {_OUTCOME_STYLE[good][1].split(' — ')[0]}", fontsize=9,
                      fontweight="bold" if family == _ON else "normal")
         ax.set_xlim(0, 100)
@@ -355,7 +344,6 @@ def markdown_table(rows: list[dict], out: Path, *, title="") -> Path | None:
 
 def table_png(rows: list[dict], out: Path, *, title="", note="") -> Path | None:
 
-
     if not rows:
         return None
     import textwrap
@@ -365,7 +353,6 @@ def table_png(rows: list[dict], out: Path, *, title="", note="") -> Path | None:
 
     wrapped = textwrap.fill(note, width=int(11 * len(cols)) or 110) if note else ""
     note_lines = wrapped.count("\n") + 1 if wrapped else 0
-
     fig_w = min(2.2 + 1.15 * len(cols), 26)
     fig_h = min(0.8 + 0.30 * (len(body) + 1) + 0.22 * note_lines, 60)
     fig, ax = plt.subplots(figsize=(fig_w, fig_h))

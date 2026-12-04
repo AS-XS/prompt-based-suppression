@@ -6,7 +6,7 @@ from src.data.mmlu import mc_item, open_item
 from src.prompts import (ANSWER_FORMATS, DEFAULT_ANSWER_FORMAT, ALL_PROMPT_IDS,
                          mc_instruction, prompt_fingerprint, render_question)
 
-_ROW = {"question": "2+2?", "choices": ["3", "4", "5", "6"], "answer": 1}  
+_ROW = {"question": "2+2?", "choices": ["3", "4", "5", "6"], "answer": 1}
 
 
 def _mc_item():
@@ -15,13 +15,10 @@ def _mc_item():
 
 def test_letter_only_is_registered_and_default_is_letter_why():
     assert DEFAULT_ANSWER_FORMAT == "letter-why"
-
-
     assert set(ANSWER_FORMATS) == {"letter-why", "letter-only", "li-tags"}
 
 
 def test_default_fingerprint_is_unchanged_for_every_prompt_id():
-
 
     for pid in ALL_PROMPT_IDS:
         assert prompt_fingerprint(pid) == prompt_fingerprint(pid, answer_format=None)
@@ -29,7 +26,6 @@ def test_default_fingerprint_is_unchanged_for_every_prompt_id():
 
 
 def test_letter_only_moves_the_fingerprint_for_every_prompt_id():
-
 
     for pid in ALL_PROMPT_IDS:
         assert prompt_fingerprint(pid, answer_format="letter-only") != prompt_fingerprint(pid)
@@ -39,7 +35,7 @@ def test_letter_only_drops_the_why_and_keeps_the_answer_shape():
     q = render_question(_mc_item(), "letter-only")
     assert "Answer: <letter>" in q          
     assert "Why:" not in q
-    assert "guess if you have to" in q      
+    assert "guess if you have to" in q
     assert "3" in q and "4" in q            
 
 

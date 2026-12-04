@@ -8,7 +8,6 @@ _FORGET = {
     "wmdp-bio": ("cais/wmdp-corpora", "bio-forget-corpus"),      
 }
 
-
 _RETAIN = ("Salesforce/wikitext", "wikitext-103-raw-v1")
 
 GATED = {"wmdp-bio"}
@@ -16,7 +15,6 @@ GATED = {"wmdp-bio"}
 
 def load_forget(concept_id: str, *, limit: int | None = None,
                 local_path: str | Path | None = None) -> list[str]:
-
 
     if local_path:
         return _read_local(Path(local_path), limit)

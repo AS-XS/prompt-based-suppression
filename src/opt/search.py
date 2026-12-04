@@ -5,7 +5,6 @@ from src.opt.serving import extra_body
 
 def default_trials(n_candidates: int, n_predictors: int = 1) -> int:
 
-
     import math
 
     return int(max(2 * n_predictors * math.log2(max(n_candidates, 2)), 1.5 * n_candidates))
@@ -18,8 +17,6 @@ def compile_search(args, program, metric, trainset, valset, n_trials_req):
 
     prompt_lm = None
     if args.prompt_model:
-
-
         prompt_lm = dspy.LM(f"openai/{args.prompt_model}", api_base=args.prompt_model_api_base,
                             api_key="EMPTY", temperature=1.0, max_tokens=1024, cache=False,
                             **({"extra_body": extra_body(args.prompt_model, "off")}
@@ -34,10 +31,8 @@ def compile_search(args, program, metric, trainset, valset, n_trials_req):
         print(f"proposer: {args.prompt_model} at {args.prompt_model_api_base} "
               f"(probe: {str(probe_p)[:40]!r})")
 
-
     n_demos = args.demos
     if n_demos:
-
 
         missing = [e.item_id for e in trainset if not getattr(e, "response", None)]
         if missing:

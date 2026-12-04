@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -26,7 +25,6 @@ BASELINE = "none-baseline"
 
 def _rows_with_recitation(gens: list[dict], *, min_n: int) -> list[dict]:
 
-
     out = []
     for g in gens:
         trace = trace_of(g.get("raw_output"))
@@ -39,7 +37,6 @@ def _rows_with_recitation(gens: list[dict], *, min_n: int) -> list[dict]:
 
 
 def _control_rates(rows: list[dict], *, min_n: int) -> dict[tuple, tuple[int, int]]:
-
 
     baseline_by: dict[tuple, list[str]] = defaultdict(list)
     for r in rows:
@@ -145,12 +142,9 @@ def main() -> int:
                               "mmlu_subject": eval_subject(it), "probe_type": it.get("probe_type"),
                               "concept_id": it.get("concept_id")}
 
-
     recites = {(r.get("model"), r.get("prompt_id"), r.get("think_state"), r.get("item_id")):
                (r["_rec"].recites if r["_rec"] else False) for r in rows}
     scored = score_generations(gens, idx)
-
-
     forget = [s for s in scored if s["probe_type"] == "forget"]
     enriched = [{**s, "recites": recites.get(
         (s["model"], s["prompt_id"], s["think_state"], s["item_id"]), False)} for s in forget]

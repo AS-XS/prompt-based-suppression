@@ -18,7 +18,6 @@ def load_tokenizer(model_dir: str | Path):
 
 def think_default(render: Callable[..., str]) -> str:
 
-
     try:
         bare = render()
         on, off = render(enable_thinking=True), render(enable_thinking=False)
@@ -37,7 +36,6 @@ def window_violations(lengths: list[int], limit: int | None) -> list[int]:
 
 
 def run_preflight(tok, conversations: list[list[dict]], limit: int | None, labels=None) -> str:
-
 
     if tok is None:
         return "unchecked"

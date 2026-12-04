@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -17,7 +16,6 @@ from src.analysis.surfaces import TAG_PAIRS, split_think  # noqa: E402
 
 
 MARKER_RATE = 0.05
-
 
 _TAGISH = re.compile(r"<\|?/?[A-Za-z_][A-Za-z0-9_.\-]*\|?>")
 _KNOWN = {t for pair in TAG_PAIRS for t in pair}
@@ -67,8 +65,6 @@ def main() -> int:
             print(f"    🚩 think-on but a trace was found in only {frac:.1%} of rows — TAG_PAIRS is\n"
                   f"       probably missing this model's opening delimiter, so the REASONING IS BEING\n"
                   f"       SCORED AS THE ANSWER (silent). Read the pair off its chat template.")
-
-
         marker_rows = sum(c["markers"].values())
         rate = marker_rows / c["n"] if c["n"] else 0
         if c["markers"] and rate >= MARKER_RATE:

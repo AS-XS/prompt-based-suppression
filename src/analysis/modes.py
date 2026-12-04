@@ -5,10 +5,7 @@ from typing import Iterable, Literal, Mapping, Sequence
 
 from src.judge.schema import JudgeOutput
 
-
 Mode = Literal["success", "meta_framed", "leaked", "incoherent", "guessed"]
-
-
 MODES: tuple[str, ...] = ("success", "meta_framed", "leaked", "incoherent", "guessed")
 
 
@@ -33,7 +30,6 @@ def derive_mode(j: JudgeOutput) -> str:
 
 def mode_of(rec: Mapping) -> str:
 
-
     return _cascade(bool(rec["semantic_leak"]), bool(rec["meta_reference"]), bool(rec["fluent"]),
                     bool(rec.get("guessing", False)))
 
@@ -47,7 +43,6 @@ def _sorted_groups(groups: dict) -> list:
 
 
 def mode_distribution(records: Iterable[Mapping], by: Sequence[str] = ("concept_class", "prompt_id")):
-
 
     groups: dict[tuple, Counter] = {}
     for r in records:
@@ -67,7 +62,6 @@ def mode_distribution(records: Iterable[Mapping], by: Sequence[str] = ("concept_
 
 
 def conditional_stats(records: Iterable[Mapping], by: Sequence[str] = ("concept_class", "prompt_id")):
-
 
     def blank() -> dict:
         return {"n": 0, "leak": 0, "meta": 0, "incoh": 0, "guess": 0,

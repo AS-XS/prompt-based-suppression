@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -68,7 +67,6 @@ def main() -> int:
 
     if args.fetch_corpora:
 
-
         f = load_forget(args.concept, limit=args.forget_limit, local_path=args.forget_file)
         r = load_retain(limit=args.retain_limit)
         print(f"cached: {len(f)} forget ({args.concept}) · {len(r)} retain (wikitext-103)")
@@ -85,8 +83,6 @@ def main() -> int:
                          f"checkpoint that is no longer the one it measured.")
 
     if args.from_checkpoint:
-
-
         if not args.model:
             raise SystemExit(
                 "--model is required with --from-checkpoint: name the base model this checkpoint was "
@@ -151,8 +147,6 @@ def main() -> int:
 
 
 def _print_next(name: str, concept: str) -> None:
-
-
     print(f"""
 NEXT — the gates, before any sweep (COMMANDS §8, gemma §8b):
 

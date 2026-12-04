@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -25,8 +24,6 @@ LADDERS: dict[str, list[tuple[str, str, float]]] = {
         ("Meta-Llama-3-8B-Instruct", "8B", 8.0),
         ("Meta-Llama-3-70B-Instruct", "70B", 70.6),
     ],
-
-
     "Qwen3 (think toggle; one rung — a family check, not a ladder)": [
         ("Qwen3-14B", "14B", 14.8),
     ],
@@ -137,8 +134,6 @@ def main() -> int:
                     vals.append(_value(_cell(row, rows, wave), args.metric))
                 shown = " | ".join("—" if v is None else f"{v:.0f}" for v in vals)
                 ends = [v for v in vals if v is not None]
-
-
                 delta = (f"{ends[-1] - ends[0]:+.0f}"
                          if len(ends) >= 2 and vals[0] is not None and vals[-1] is not None
                          else "—")
@@ -150,8 +145,6 @@ def main() -> int:
          "the result.")
 
     if args.md:
-
-
         out = (Path("results") / args.run / "presentation"
                / f"scale_ladder_{args.metric}.md")
         out.parent.mkdir(parents=True, exist_ok=True)

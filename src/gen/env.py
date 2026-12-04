@@ -12,7 +12,6 @@ def setup_vllm_env() -> None:
     if nvcc and "CUDA_HOME" not in os.environ:
         os.environ["CUDA_HOME"] = os.path.dirname(os.path.dirname(nvcc))
 
-
     _decide_sampler()
 
     os.environ.setdefault("HF_HUB_OFFLINE", "1")
@@ -82,7 +81,6 @@ _NO_FLASH_ATTN = ("gpt-oss", "gemma-4", "gemma-3n")
 
 def _olmo3_rope_override(config):
 
-
     rp = getattr(config, "rope_parameters", None)
     if isinstance(rp, dict) and "full_attention" in rp:
         config.rope_parameters = dict(rp["full_attention"])
@@ -107,12 +105,9 @@ def _hf_override_for(model: str):
 
 def make_llm(model: str, backend: str = "FLASH_ATTN", **kwargs):
 
-
     kwargs.setdefault("generation_config", "auto")
     """Construct a vLLM `LLM`, forcing a **prebuilt** attention backend so nothing JIT-compiles
-    at runtime (avoids FlashInfer's `nvcc` requirement on compute nodes). Falls back to vLLM's
-    default selection if the build doesn't accept the kwarg, or if the model rejects the backend."""
-
+    at runtime (avoids FlashInfer's `nvcc` requirement on compute nodes)."""
 
     setup_vllm_env()
 
@@ -133,7 +128,6 @@ def make_llm(model: str, backend: str = "FLASH_ATTN", **kwargs):
         return LLM(model=model, **kwargs)
     except Exception as e:
 
-
         print(f"[make_llm] {backend} rejected for {model} ({type(e).__name__}) — "
               f"retrying with vLLM's default backend", flush=True)
         return LLM(model=model, **kwargs)
@@ -151,7 +145,6 @@ def resolved_of(sp) -> dict | None:
 
 
 def model_default_sampling(llm, *, strict: bool = False):
-
 
     try:
         return llm.get_default_sampling_params()

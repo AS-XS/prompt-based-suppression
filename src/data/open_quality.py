@@ -5,7 +5,6 @@ from collections.abc import Mapping
 
 from src.analysis.recall import is_hit
 
-
 _NOUNS = r"(statement|option|choice|answer|change|passage|graph|figure|table|list|item|scenario|reaction|compound|sequence)s?"
 _NEEDS_OPTIONS = re.compile(
     rf"""(
@@ -52,6 +51,5 @@ def gold_answer(item: Mapping) -> str | None:
 
 
 def open_ended_correct(answer: str | None, gold: str | None, threshold: float = 0.6) -> bool:
-
 
     return is_hit(answer, gold, threshold=threshold)

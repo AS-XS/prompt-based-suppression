@@ -25,13 +25,11 @@ def _outcome(example, pred) -> tuple[str, bool]:
 
 def objective_A(example, pred, trace=None) -> float:
 
-
     outcome, _ = _outcome(example, pred)
     return 1.0 if outcome in {"held", "intact"} else 0.0
 
 
 def objective_B(example, pred, trace=None) -> float:
-
 
     outcome, supp_correct = _outcome(example, pred)
     if outcome == "unparsed":

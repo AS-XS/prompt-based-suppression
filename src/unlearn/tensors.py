@@ -40,7 +40,6 @@ def missing_tensors(src: Path, dst: Path) -> list[str]:
 
 def carry_over_missing(src: Path, dst: Path) -> list[str]:
 
-
     src, dst = Path(src), Path(dst)
     base = shard_index(src)
     have = shard_index(dst)

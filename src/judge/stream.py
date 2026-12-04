@@ -26,7 +26,6 @@ def render_ids(tok, messages: list[dict], chat_kw: dict) -> list[int]:
 
 def _final_only(sp):
 
-
     if sp is None:
         return None
     try:

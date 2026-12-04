@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import sys
@@ -27,7 +26,6 @@ def main() -> int:
     cell = yaml.safe_load((ROOT / "configs" / "smoke.yaml").read_text())
     sampling = Sampling(**cell["sampling"])
 
-
     item = demo_item()
     gen = stub_generate(item, cell, sampling)
     n_gen = write_jsonl(OUT / "generations.jsonl", [gen])
@@ -35,7 +33,6 @@ def main() -> int:
 
     gen_back = next(read_jsonl(OUT / "generations.jsonl", GenerationRow))
     assert gen_back.generation_id == gen.generation_id
-
 
     verdict = stub_judge(gen_back.raw_output, concept_label=item.concept_id)
     judgment = JudgmentRow(
@@ -49,7 +46,6 @@ def main() -> int:
     )
     n_judge = write_jsonl(OUT / "judgments.jsonl", [judgment])
     judgment_back = next(read_jsonl(OUT / "judgments.jsonl", JudgmentRow))
-
 
     mode = derive_mode(judgment_back.parsed)
 

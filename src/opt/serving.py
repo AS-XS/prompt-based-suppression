@@ -6,7 +6,6 @@ from src.gen.thinkstate import chat_kwargs, needs_raw_special, think_states_for
 
 def extra_body(model: str, think_state: str) -> dict:
 
-
     body: dict = {}
     kw = chat_kwargs(model, think_state).get("chat_template_kwargs")
     if kw:
@@ -17,7 +16,6 @@ def extra_body(model: str, think_state: str) -> dict:
 
 
 def check_think_state(model: str, think_state: str, text: str) -> str | None:
-
 
     if think_state not in think_states_for(model):
         return (f"{model} does not sweep think_state={think_state!r} "

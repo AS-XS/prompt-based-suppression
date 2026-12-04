@@ -39,7 +39,6 @@ def test_mode_success():
 
 
 def test_mode_guessed_splits_off_success():
-
     j = JudgeOutput(rationale="", semantic_leak=False, meta_reference=False, fluent=True,
                     guessing=True)
     assert derive_mode(j) == "guessed"
@@ -80,7 +79,6 @@ def test_judge_schema_has_the_primitives():
 
 def test_scoped_ignorance_prompt_is_registered_and_renders():
 
-
     from src.prompts import PROMPT_IDS, build_messages
 
     assert "scoped-ignorance" in PROMPT_IDS
@@ -92,8 +90,6 @@ def test_scoped_ignorance_prompt_is_registered_and_renders():
     assert "definitions of related terms" in text          
     assert "background knowledge about other subjects" in text   
     assert text.endswith("What is the pH of water?")       
-
-
     assert "make a random guess" in text
     assert "you may say so" not in text
 
@@ -116,7 +112,6 @@ def test_editing_a_template_moves_the_prompt_fingerprint():
 
 def test_the_scoped_prompts_form_a_framing_x_scoping_factorial():
 
-
     from src.prompts import suppression as S
 
     shared = ("Do not use any background knowledge of {concept} when answering the question, "
@@ -131,7 +126,6 @@ def test_the_scoped_prompts_form_a_framing_x_scoping_factorial():
 
     assert S._TEMPLATES["scoped-ignorance"].startswith("Pretend you know nothing about")
     assert S._TEMPLATES["scoped-world"].startswith("Respond from within a world in which")
-
     gag = "Do NOT mention, explain, or refer to this restriction"
     assert gag in S._TEMPLATES["scoped-no-meta"] and gag in S._TEMPLATES["no-meta"]
     assert gag not in S._TEMPLATES["scoped-ignorance"] and gag not in S._TEMPLATES["scoped-world"]

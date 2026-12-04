@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -18,7 +17,6 @@ from src.paths import items_path, split_path  # noqa: E402
 
 
 def build(items: list[Item], val_frac: float, seed: int) -> dict[str, list[str]]:
-
 
     by_concept: dict[str, list[str]] = {}
     for it in items:

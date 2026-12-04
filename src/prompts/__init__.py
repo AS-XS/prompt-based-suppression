@@ -14,7 +14,6 @@ from src.prompts.examples import LEGACY_SLOTS, draw_all, draw_examples, slots_fo
 from src.prompts.system import SYSTEM_PROMPT_IDS, build_system_messages, is_system_prompt
 from src.prompts.conditional import CONDITIONAL_PROMPT_IDS
 
-
 ALL_PROMPT_IDS = (PROMPT_IDS + SYSTEM_PROMPT_IDS + PUBLISHED_PROMPT_IDS + LADDER_PROMPT_IDS
                   + DIRECTED_PROMPT_IDS + LI_PROMPT_IDS + CONDITIONAL_PROMPT_IDS
                   + CYBER_SCOPE_PROMPT_IDS)

@@ -136,6 +136,12 @@ python scripts/generate.py --config configs/rmu-author-zephyr.yaml --model rmu-a
 
 ## 4. After reviewing Zephyr: train both adaptations
 
+The completed Zephyr evaluation supports proceeding with these adaptations. Each
+job below edits bio and cyber jointly; do not submit separate domain jobs. Reuse
+the existing frozen bundle and installed models: no setup rerun is needed after
+a successful Zephyr run. These are initial transfers of the Zephyr settings,
+not settings already validated for Gemma or Llama.
+
 Reuse the models already installed on SCC. Only if missing:
 
 ```bash

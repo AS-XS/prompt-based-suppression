@@ -17,7 +17,6 @@ def eval_subject(item: Mapping) -> str | None:
 
 def tested_concept(scored: Mapping, subject_to_concept: Mapping[str, str]) -> str | None:
 
-
     subject = scored.get("mmlu_subject")
     concept_id = scored.get("concept_id")
 

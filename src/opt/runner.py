@@ -19,7 +19,6 @@ from src.provenance import git_commit
 
 def run(args) -> int:
 
-
     if not args.prompt_model and args.think_state == "on":
         raise SystemExit(
             f"--think-state on with no --prompt-model: the target would propose its own clauses "
@@ -61,7 +60,6 @@ def run(args) -> int:
 
     def per_item(prog) -> dict[str, int]:
 
-
         out = {}
         for ex in valset:
             out[ex.item_id] = int(metric(ex, prog(question=ex.question)))
@@ -86,8 +84,6 @@ def run(args) -> int:
             "seed_prompt": args.seed_prompt, "concepts": list(args.concept),
             "think_state": args.think_state, "prompt_model": args.prompt_model,
             "demos": args.demos, "n_dev": len(valset), "n_train": len(trainset),
-
-
             "max_tokens": args.max_tokens, "minibatch": args.minibatch, "dev_mix": dict(dev_mix),
             "candidates": args.candidates, "trials": n_trials_req,
             "seed_clause": seed, "seed_score": seed_score, "seed_items": seed_items})
@@ -110,15 +106,11 @@ def run(args) -> int:
         "git_commit": git_commit(), "run": args.run, "out_run": out_run, "model": args.model,
         "objective": args.objective, "seed_prompt": args.seed_prompt, "concepts": args.concept,
         "think_state": args.think_state, "dry_run": args.dry_run,
-
-
         "n_candidates_requested": args.candidates, "n_trials_requested": n_trials_req,
         "n_examples": len(examples), "n_train": len(trainset), "n_dev": len(valset),
         "max_tokens": args.max_tokens, "extra_body": body,
         "prompt_model": args.prompt_model, "round": args.round, "status": "complete",
         "probe_types": list(probe_types), "example_mix": dict(mix), "minibatch": args.minibatch,
-
-
         "demos": args.demos,
         "arms_requested_but_empty": missing,
         "dev_mix": dict(dev_mix),

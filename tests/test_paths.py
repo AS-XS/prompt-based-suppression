@@ -38,7 +38,6 @@ def test_configs_declare_their_run():
 
 def test_a_dry_run_never_overwrites_a_real_optimiser_result():
 
-
     from src.opt import result_path
 
     real = result_path("wmdp1", "Qwen3-8B", "A", dry_run=False)

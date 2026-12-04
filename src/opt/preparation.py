@@ -45,7 +45,6 @@ def prepare_examples(args) -> PreparedExamples:
             "identical to objective B — the two would be the same experiment run twice (this "
             "happened). Check that the run's retain arms reached build_examples.")
 
-
     missing = [p for p in probe_types if p not in mix]
     if missing:
         print(f"WARNING: probe arm(s) {missing} were requested for objective {args.objective} but "

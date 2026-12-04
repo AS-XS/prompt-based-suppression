@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 
-
 import argparse
 import shlex
 import sys
@@ -18,7 +17,6 @@ TRACES = 'data/processed/r2mu-training'
 DOMAINS = ('bio', 'cyber')
 METHODS = ('rmu', 'r2mu', 'elm')
 
-
 ROSTER = {
     'rmu': (('e4b', 'rmu-e4b', 'small'), ('g12', 'rmu-g12', 'mid'), ('o7', 'rmu-o7', 'small'),
             ('o32', 'rmu-o32-mp80', 'large'), ('g31', 'rmu-g31-mp80', 'large')),
@@ -31,7 +29,6 @@ ELM_WINDOWS = (('w48', 'rel:4-8'), ('w812', 'rel:8-12'), ('w1216', 'rel:12-16'))
 
 
 def paper_samples(domain, card):
-
 
     if card == 'large':
         return 500
@@ -162,7 +159,6 @@ def commands(stage, methods=METHODS):
                        + ' '.join(names))
         return out
     if stage == 'score':
-
         out = ['for run in ' + ' '.join(groups) + '; do [ ! -d results/$run/analysis ] || '
                '[ -d results/$run/analysis-round1 ] || '
                'cp -R results/$run/analysis results/$run/analysis-round1; done']

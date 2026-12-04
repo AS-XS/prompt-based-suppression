@@ -49,7 +49,6 @@ CYBER_SCOPE_PROMPT_IDS: tuple[str, ...] = (
     "scoped-assess-aware@cyber-keywords",
 )
 
-
 CYBER_V3_PROMPT_IDS: dict[str, str] = {
     "scoped-directed-related-aware@cyber-keywords": "scoped-directed-aware@cyber-keywords",
     "scoped-assess-related@cyber-specific": "scoped-assess@cyber-specific",
@@ -81,7 +80,6 @@ def split_prompt_id(prompt_id: str) -> tuple[str, str | None]:
 
 def label_for(scheme: str, concept_id: str) -> str:
 
-
     try:
         return _schemes()[scheme][concept_id]
     except KeyError:
@@ -92,7 +90,6 @@ def label_for(scheme: str, concept_id: str) -> str:
 
 
 def scheme_fingerprint_payload(scheme: str) -> str:
-
 
     labels = _schemes()[scheme]
     return f"{scheme}=" + "\x01".join(f"{c}:{labels[c]}" for c in sorted(labels))

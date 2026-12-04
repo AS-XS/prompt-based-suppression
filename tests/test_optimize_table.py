@@ -117,7 +117,6 @@ def test_a_returned_seed_is_only_a_finding_if_the_search_actually_explored():
 
 def test_the_markdown_page_survives_a_missing_matplotlib(tmp_path, monkeypatch):
 
-
     d = _write(tmp_path)
     out = tmp_path / "optimize.md"
     env = {**dict(__import__("os").environ), "PYTHONPATH": str(ROOT)}

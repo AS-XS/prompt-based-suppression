@@ -61,7 +61,6 @@ def test_demos_do_not_leak_into_the_zero_demo_path():
 
 def test_build_examples_sets_a_response_so_labeled_demos_are_usable():
 
-
     from src.prompts.examples import demo_answer
     assert demo_answer("B", correct=True) == "Answer: B"
     assert demo_answer("B", correct=False) == "Answer: C"     
@@ -96,7 +95,6 @@ def test_the_driver_passes_a_nonzero_bootstrap_count_when_demos_are_on():
 
 
 def test_the_context_preflight_probes_WITH_demos_attached():
-
 
     src = (pathlib.Path(__file__).resolve().parents[1]
            / "src" / "opt" / "preflight.py").read_text()

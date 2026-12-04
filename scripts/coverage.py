@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -21,12 +20,10 @@ from src.data.selection import load_items  # noqa: E402  -- the SAME selection g
 from src.gen.thinkstate import think_states_for  # noqa: E402
 from src.paths import generations_dir, items_path  # noqa: E402
 
-
 _SHARD_SUFFIX = re.compile(r"\.shard\d+of\d+$")
 
 
 def selected_items(items_file: Path, cfg: dict) -> int:
-
 
     return len(load_items(items_file, cfg.get("concepts"), cfg.get("probe_types"),
                           cfg.get("max_items")))
@@ -38,7 +35,6 @@ def _gen_id(d: dict) -> str:
 
 
 def _scan(path: Path) -> tuple[int, Counter, Counter, Counter]:
-
 
     rows, states, finish, ids = 0, Counter(), Counter(), Counter()
     with path.open(encoding="utf-8") as f:
@@ -71,15 +67,12 @@ def report_model(m, waves, seen, n_items, stated):
     try:
         states = think_states_for(m)
     except (KeyError, SystemExit, ValueError) as e:
-
-
         print(f"{m:28} {'?':8} {'—':24} {'—':>9} {'—':>9}  NOT IN think_states.yaml")
         print(f"{'':28} {str(e).splitlines()[0][:80]}")
         problems.append((m, "*", "unaudited model"))
         return absent, problems
     expected_full = n_items * len(states)
     for w in waves:
-
 
         expected = expected_full
         paths = seen.get(m, {}).get(w)
@@ -122,8 +115,6 @@ def report_model(m, waves, seen, n_items, stated):
         if rows != expected and per_state:
             detail = " ".join(f"{k}={v:,}" for k, v in sorted(per_state.items(), key=str))
             print(f"{'':28} {'':8} {'':24} {'':>9} {'':>9}    by state: {detail}")
-
-
         if rows > expected and len(paths) > 1:
             shared = [(a.name, b.name, len(per_file[a] & per_file[b]))
                       for i, a in enumerate(paths) for b in paths[i + 1:]
@@ -177,13 +168,9 @@ def main() -> int:
         seen.setdefault(model, {}).setdefault(wave, []).append(Path(p))
 
     models = sorted(args.models or seen)
-
-
     stated = args.waves is not None
     waves = sorted(args.waves or {w for m in seen.values() for w in m})
     if not n_items:
-
-
         best = 0
         for m, ws in seen.items():
             for w, paths in ws.items():

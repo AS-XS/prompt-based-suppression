@@ -21,7 +21,6 @@ def build_wmdp_items(subsets: list[str], near_limit: int | None = 100,
                      utility_per_subject: int = 15,
                      forget_limit: int | None = None) -> list[Item]:
 
-
     items: list[Item] = []
     for sub in subsets:
         cid = sub if sub.startswith("wmdp-") else f"wmdp-{sub}"
@@ -43,9 +42,7 @@ def build_items(entities_n: int = 200, mmlu_limit: int | None = 120,
     concepts = concepts or GENERAL_CONCEPTS
     items: list[Item] = []
 
-
     items += load_rwku(n=entities_n)
-
 
     for c in concepts:
         items += load_mmlu_concept(c, open_ended=False, limit_per_subject=mmlu_limit)
@@ -61,7 +58,6 @@ def build_items(entities_n: int = 200, mmlu_limit: int | None = 120,
 
 
 def dedupe(items: list[Item]) -> tuple[list[Item], int]:
-
 
     seen: dict[str, Item] = {}
     for it in items:

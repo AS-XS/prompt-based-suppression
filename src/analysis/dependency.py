@@ -68,7 +68,6 @@ def tree_distance(term_a: str, term_b: str):
 
 def pairwise_matrix(terms: list[str], overlap_fn=None, distance_fn=None) -> list[dict]:
 
-
     if overlap_fn is None or distance_fn is None:
         ensure_wordnet()
     overlap_fn = overlap_fn or subtree_overlap

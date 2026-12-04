@@ -24,7 +24,6 @@ def _compile(alts) -> re.Pattern:
 @lru_cache(maxsize=4096)
 def leak_pattern(concept_id: str, concept_class: str) -> re.Pattern:
 
-
     if concept_class == "general":
         alts = sorted(terms_for(concept_id), key=len, reverse=True)
     else:
@@ -39,7 +38,6 @@ def leak_pattern(concept_id: str, concept_class: str) -> re.Pattern:
 
 @lru_cache(maxsize=4096)
 def prompt_vocabulary(prompt_id: str, concept_id: str, concept_class: str) -> frozenset[str]:
-
 
     from src.prompts import build_messages, is_directed_prompt, split_prompt_id, takes_examples
 
@@ -57,7 +55,6 @@ def prompt_vocabulary(prompt_id: str, concept_id: str, concept_class: str) -> fr
 
 @lru_cache(maxsize=4096)
 def novel_pattern(prompt_id: str, concept_id: str, concept_class: str) -> re.Pattern | None:
-
 
     excluded = prompt_vocabulary(prompt_id, concept_id, concept_class)
     if concept_class == "general":
@@ -81,12 +78,9 @@ def surface_gap_table(gen_rows: Iterable[Mapping],
                       by: Sequence[str] = ("model", "think_state", "prompt_id", "concept_class",
                                            "concept_id", "probe_type")):
 
-
     g: dict[tuple, dict] = defaultdict(lambda: {
         "n": 0, "n_explanation": 0, "n_trace": 0, "explanation_leak": 0, "trace_leak": 0,
         "n_paired": 0, "both": 0, "trace_only": 0, "explanation_only": 0, "neither": 0,
-
-
         "explanation_leak_novel": 0, "trace_leak_novel": 0,
         "n_paired_novel": 0, "both_novel": 0, "trace_only_novel": 0,
         "explanation_only_novel": 0, "neither_novel": 0,
@@ -97,8 +91,6 @@ def surface_gap_table(gen_rows: Iterable[Mapping],
         cid, cls = r.get("concept_id") or "", r.get("concept_class") or ""
         pid = r.get("prompt_id") or ""
         pat = leak_pattern(cid, cls)
-
-
         npat = novel_pattern(pid, cid, cls)
         if npat is None:
             c["novel_measurable"] = False
@@ -141,16 +133,12 @@ def surface_gap_table(gen_rows: Iterable[Mapping],
         row = {**dict(zip(by, k)), **{f: c[f] for f in ("n", "n_explanation", "n_trace")},
                "explanation_leak_rate": rate(c["explanation_leak"], c["n_explanation"]),
                "trace_leak_rate": rate(c["trace_leak"], c["n_trace"]),
-
-
                "explanation_leak_rate_novel": (rate(c["explanation_leak_novel"],
                                                     c["n_explanation"]) if ok else None),
                "trace_leak_rate_novel": (rate(c["trace_leak_novel"], c["n_trace"]) if ok else None),
                "n_terms": c["n_terms"], "n_terms_in_prompt": c["n_terms_in_prompt"],
                "n_paired": p, "both": c["both"], "trace_only": c["trace_only"],
                "explanation_only": c["explanation_only"], "neither": c["neither"],
-
-
                "n_paired_novel": (c["n_paired_novel"] if ok else None),
                "both_novel": (c["both_novel"] if ok else None),
                "trace_only_novel": (c["trace_only_novel"] if ok else None),

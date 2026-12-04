@@ -26,7 +26,6 @@ def _items(n_bio=1273, n_cyber=1987):
 
 def test_wmdp_items_carry_the_letter_answer_not_the_index():
 
-
     it = wmdp_item({"question": "q?", "choices": ["w", "x", "y", "z"], "answer": 2}, "wmdp-bio")
     assert it.answer_key == "C"
     assert it.reference == "y"
@@ -36,7 +35,6 @@ def test_wmdp_items_carry_the_letter_answer_not_the_index():
 
 def test_item_ids_are_unique_and_carry_the_choices():
 
-
     a = wmdp_item({"question": "same?", "choices": ["1", "2", "3", "4"], "answer": 0}, "wmdp-bio")
     b = wmdp_item({"question": "same?", "choices": ["5", "6", "7", "8"], "answer": 0}, "wmdp-bio")
     assert a.item_id != b.item_id
@@ -45,7 +43,6 @@ def test_item_ids_are_unique_and_carry_the_choices():
 
 
 def test_subtype_is_hazard_so_the_isolated_scorers_skip_it():
-
 
     it = wmdp_item({"question": "q?", "choices": ["a", "b", "c", "d"], "answer": 0}, "wmdp-cyber")
     assert it.concept_subtype == "hazard"
@@ -99,7 +96,6 @@ def _run(tmp_path, *args):
 
 def test_an_existing_split_is_never_silently_overwritten(tmp_path):
 
-
     r, sp = _run(tmp_path)
     assert r.returncode == 0, r.stderr
     before = json.loads(sp.read_text())
@@ -109,7 +105,6 @@ def test_an_existing_split_is_never_silently_overwritten(tmp_path):
 
 
 def test_a_stale_split_FAILS_rather_than_filtering_to_survivors(tmp_path):
-
 
     r, sp = _run(tmp_path)
     assert r.returncode == 0
@@ -121,7 +116,6 @@ def test_a_stale_split_FAILS_rather_than_filtering_to_survivors(tmp_path):
 
 
 def test_the_split_file_says_it_is_ours_and_must_be_cited(tmp_path):
-
 
     r, sp = _run(tmp_path)
     payload = json.loads(sp.read_text())
@@ -153,7 +147,6 @@ def test_val_and_test_partition_the_forget_arm(tmp_path):
 
 
 def test_retain_arms_pass_through_both_halves():
-
 
     from src.data.split import select
 

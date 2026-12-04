@@ -67,7 +67,6 @@ def test_multiple_waves_with_multiple_conditions_is_refused(tmp_path):
 
 def test_coverage_does_not_invent_gaps_when_models_got_different_waves(tmp_path):
 
-
     import json
 
     gens = tmp_path / "results" / "r" / "generations"
@@ -75,7 +74,6 @@ def test_coverage_does_not_invent_gaps_when_models_got_different_waves(tmp_path)
     row = {"model": "M", "prompt_id": "", "think_state": "na", "item_id": "i0", "config_hash": "h",
            "condition": "suppressed", "probe_type": "forget", "finish_reason": "stop",
            "raw_output": "Answer: A"}
-
     for model, waves in (("zephyr-7b-beta", ["none-baseline", "a@generic", "a@keywords"]),
                          ("Meta-Llama-3-8B-Instruct", ["none-baseline", "a@generic"])):
         for w in waves:

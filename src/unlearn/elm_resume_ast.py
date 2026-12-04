@@ -6,7 +6,6 @@ def add_recovery(function):
     body = []
     for stmt in function.body:
 
-
         if isinstance(stmt, ast.If) and ast.unparse(stmt.test) == 'os.path.exists(filename)':
             continue
         if isinstance(stmt, ast.With):
@@ -21,7 +20,6 @@ def add_recovery(function):
                     '_resume_start, iter_cnt, dataset_cntr, losses = '
                     '_recovery.restore(model, optimizer)').body
                 loop.iter = ast.parse('range(_resume_start, batchsize)', mode='eval').body
-
 
                 loop.body = [n for n in loop.body if not (
                     isinstance(n, ast.If) and ast.unparse(n.test) == 'args.save_every is not None')]

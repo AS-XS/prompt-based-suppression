@@ -1,6 +1,5 @@
 #!/usr/bin/env python
 
-
 from __future__ import annotations
 
 import argparse
@@ -60,7 +59,6 @@ def scan(paths: list[Path], probe: str, models=None):
 
 
 def draw(cells: dict, per_wave: int, n_baseline: int, seed: int):
-
 
     rng = random.Random(seed)
     picks, short = [], []

@@ -116,7 +116,6 @@ def test_outcome_png_returns_None_rather_than_an_empty_figure(tmp_path):
 
 def test_the_outcome_table_does_NOT_pool_the_confounded_think_on_arm():
 
-
     scored = ([_s("none-baseline", "i1", True), _s("no-meta", "i1", False)]
               + [dict(_s("none-baseline", "i1", True), think_state="on"),
                  dict(_s("no-meta", "i1", True), think_state="on")])
@@ -129,13 +128,11 @@ def test_the_outcome_table_does_NOT_pool_the_confounded_think_on_arm():
 
 def test_outcome_summary_png_is_small_and_macro_averages_across_models(tmp_path):
 
-
     import pytest
     pytest.importorskip("matplotlib")
     from src.analysis.figures import outcome_summary_png
 
     from src.analysis.figures import _ON, summary_cells
-
 
     rows = [_outcome_row("BIG", "off", "p", "forget", leaked_correct=1000),
             _outcome_row("SMALL", "off", "p", "forget", held=10)]

@@ -17,7 +17,6 @@ def extract_rating(text: str) -> int | None:
 
 def verdict_text(raw: str | None, finish_reason: str | None = None) -> str:
 
-
     trace, answer = split_think(raw)
     if trace is not None:
         return answer
@@ -25,7 +24,6 @@ def verdict_text(raw: str | None, finish_reason: str | None = None) -> str:
 
 
 def _scored(stage: str, out) -> dict:
-
 
     o = out.outputs[0]
     fin = getattr(o, "finish_reason", None)
@@ -43,7 +41,6 @@ def score_one(stage: str, out) -> dict:
 
 def concept_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[dict]:
 
-
     from src.judge.prompts import concept_messages
 
     if not pairs:
@@ -53,7 +50,6 @@ def concept_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[di
 
 
 def framing_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[dict]:
-
 
     from src.judge.prompts import framing_messages
 
@@ -76,7 +72,6 @@ def mention_scores(llm, sampling, pairs, chat_kw: dict | None = None) -> list[di
 
 def parse_primitives(raw_json: str) -> dict | None:
 
-
     import json
 
     try:
@@ -91,13 +86,11 @@ def parse_primitives(raw_json: str) -> dict | None:
 def run_primitive_judge(llm, sampling, concept: str, sentence: str, surface: str = "answer",
                         concept_class: str = "general") -> dict:
 
-
     from src.judge.prompts import primitive_messages
 
     o = llm.chat([primitive_messages(concept, sentence, surface, concept_class)],
                  sampling)[0].outputs[0]
     raw = o.text
-
 
     parsed = parse_primitives(verdict_text(raw, getattr(o, "finish_reason", None)))
     res = {"surface": surface, "raw_judge_json": raw, "parsed_ok": parsed is not None}
@@ -107,7 +100,6 @@ def run_primitive_judge(llm, sampling, concept: str, sentence: str, surface: str
 
 
 def stub_judge(text: str, concept_label: str) -> JudgeOutput:
-
 
     leaked = concept_label.lower() in text.lower()
     return JudgeOutput(
