@@ -141,6 +141,34 @@ python scripts/coverage.py --run r2mu-author-g12 --models gemma-4-12B-it r2mu-au
 python scripts/score_accuracy.py --run r2mu-author-g12 --split test --baseline-model gemma-4-12B-it --generations results/r2mu-author-g12/generations/{gemma-4-12B-it,r2mu-author-g12-bio-lr25-100,r2mu-author-g12-cyber-lr25-100}__none-baseline.shard*.jsonl
 ```
 
+## Gemma E2B, E4B and 31B transfer
+
+Use the project root and active SCC environment from the 12B experiment. Each variant starts from its own original model. The fixed Bio and Cyber comparisons use 100 updates, batch size 4, learning rate 2.5e-5, seed 42 and three depth-scaled down projections. Only the selected weights require gradients.
+
+```bash
+git pull
+python scripts/r2mu_gemma.py train
+```
+
+The launcher checks the model fingerprint and domain in existing bundles and takes the first 400 usable rows. If none qualify, it queues a 24-hour trace job for up to 600 passages and holds the corresponding edit until that job exits. The preflight rejects incomplete traces. Each edit requests two GPUs for two hours, 80 GB each for E2B and E4B or 140 GB each for 31B. No model or dataset download is scheduled. The SCC account must have the offline caches, original models, author sources and WMDP8 inputs from the reference setup.
+
+```bash
+qstat -u "$USER"
+tail -n 5 logs/r2mua_*.o*
+```
+
+After exports appear, generate for ready checkpoints. Repeat when more finish. The launcher reuses matching WMDP8 baselines, checks their coverage and skips active or complete edited generations. Each edit uses two shards on E2B and E4B or eight on 31B.
+
+```bash
+python scripts/r2mu_gemma.py generate
+```
+
+After generation, score each complete trio on the frozen test split. The three output folders are `results/r2mu-author-e2b`, `results/r2mu-author-e4b` and `results/r2mu-author-g31`. Append `--models e2b e4b` to any stage to limit it to those two variants.
+
+```bash
+python scripts/r2mu_gemma.py score
+```
+
 ## Environment and bounded execution check
 
 ### Gemma lower-learning-rate diagnostic

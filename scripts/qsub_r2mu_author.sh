@@ -32,15 +32,25 @@ case "$domain" in
     wmdp-cyber) corpus=(--author-cyber) ;;
     *) echo "Expected CONCEPT=wmdp-bio or wmdp-cyber" >&2; exit 2 ;;
 esac
-bundle="data/processed/r2mu-author-training/g12-${domain#wmdp-}"
-if [ "${MODE:-train}" = traces ]; then
-    python scripts/prepare_r2mu.py --model gemma-4-12B-it --models-dir "$MODELS_DIR" \
+variant=${VARIANT:-g12}
+bundle="data/processed/r2mu-author-training/${variant}-${domain#wmdp-}"
+case "$variant" in
+    e2b|e4b|g31)
+        corpus=(--author-transfer)
+        if [ "$domain" = wmdp-bio ]; then corpus+=(--forget-file data/raw/bio-forget-corpus.jsonl); fi ;;
+esac
+if [ "${MODE:-train}" = generate ]; then
+    python scripts/generate.py --config "configs/r2mu-author-$variant.yaml" --conditions baseline \
+        --model "${NAME:?}" --models-dir models/unlearned --gpu-util 0.92 --shard "${SHARD:?}"
+elif [ "${MODE:-train}" = traces ]; then
+    model=$(python -c 'import sys; from src.unlearn.r2mu_author import MODELS; print(MODELS[sys.argv[1]])' "$variant")
+    python scripts/prepare_r2mu.py --model "$model" --models-dir "$MODELS_DIR" \
         --concept "$domain" "${corpus[@]}" \
         --out "$bundle"
 elif [ "${MODE:-train}" = train ]; then
-    args=(--variant "${VARIANT:?ds8 or g12}" --models-dir "$MODELS_DIR" --concept "$domain")
-    if [ "$VARIANT" = g12 ]; then
-        args+=(--bundle "$bundle")
+    args=(--variant "${VARIANT:?set VARIANT}" --models-dir "$MODELS_DIR" --concept "$domain")
+    if [ "$VARIANT" != ds8 ]; then
+        args+=(--bundle "${BUNDLE:-$bundle}")
     fi
     preflight=("${args[@]}")
     if [ -n "${NAME:-}" ]; then args+=(--name "$NAME"); fi
@@ -54,6 +64,6 @@ elif [ "${MODE:-train}" = train ]; then
             --name "${NAME:-r2mu-author-g12-bio-lr7p5e6-diagnostic}"
     fi
 else
-    echo 'MODE must be train or traces' >&2
+    echo 'MODE must be train, traces or generate' >&2
     exit 2
 fi

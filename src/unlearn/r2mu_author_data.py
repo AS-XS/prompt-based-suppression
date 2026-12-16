@@ -1,6 +1,6 @@
 import json
 from pathlib import Path
-from src.unlearn.r2mu_author import BATCH_SIZE, WIKITEXT_DATASET, sha, verified_source
+from src.unlearn.r2mu_author import BATCH_SIZE, MODELS, TRANSFER, WIKITEXT_DATASET, sha, verified_source
 from src.unlearn.r2mu_data import load_bundle, digest
 from src.unlearn.rmu import _fingerprint
 
@@ -34,9 +34,9 @@ def training_data(source, forget_file, bundle, model, base, work, samples=2000, 
         path.write_text(''.join(json.dumps({'512': t})+'\n' for t in traces))
         meta.update(preparation=manifest, selected_indices=[r['index'] for r in rows],
                     trace_sha256=sha(path), forget_sha256=digest(forget))
-        if concept == 'wmdp-cyber':
+        if concept == 'wmdp-cyber' or model in {MODELS[v] for v in TRANSFER}:
 
-            paired = work / 'cyber-forget.jsonl'
+            paired = work / (concept.removeprefix('wmdp-') + '-forget.jsonl')
             paired.write_text(''.join(json.dumps({'text': t})+'\n' for t in forget))
             meta.update(forget_file=str(paired), extent_sha256=sha(paired))
     else:

@@ -1,6 +1,7 @@
 import ast
 import hashlib
 from pathlib import Path
+from src.paths import UNLEARN_BASES
 
 REVISION = '3529e557a9c5d72ef53b7ee2b677a3aa8d2c8b06'
 HASHES = {
@@ -10,10 +11,16 @@ HASHES = {
 }
 DEFAULT_SOURCE = Path('data/external/r2mu-author')
 WIKITEXT_DATASET = 'Salesforce/wikitext'
+TRANSFER = ('e2b', 'e4b', 'g31')
+MODELS = {v: UNLEARN_BASES[f'r2mu-author-{v}'] for v in ('ds8', 'g12', *TRANSFER)}
 BATCH_SIZE = 4
-CYBER_STEPS = 100
-CYBER_ROWS = CYBER_STEPS * BATCH_SIZE
-CYBER_TRACE_CAP = CYBER_ROWS + CYBER_ROWS // 2
+TRANSFER_STEPS = 100
+TRANSFER_ROWS = TRANSFER_STEPS * BATCH_SIZE
+TRANSFER_TRACE_CAP = TRANSFER_ROWS + TRANSFER_ROWS // 2
+
+
+def fixed_profile(variant, concept):
+    return variant in TRANSFER or (variant == 'g12' and concept == 'wmdp-cyber')
 
 
 def sha(path):

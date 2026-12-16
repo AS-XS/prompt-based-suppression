@@ -147,12 +147,37 @@ def test_training_uses_namespaced_wikitext_test_split(tmp_path, monkeypatch):
     assert len(forget[0][0]) == len(retain[0][0]) == 4
 
 
-def test_cyber_trace_budget_covers_exactly_100_full_batches():
-    from src.unlearn.r2mu_author import CYBER_ROWS, CYBER_STEPS, CYBER_TRACE_CAP
+@pytest.mark.parametrize('code', ['e2b', 'e4b', 'g31'])
+@pytest.mark.parametrize('domain', ['bio', 'cyber'])
+def test_transfer_submission_reuses_valid_bundle(code, domain, tmp_path, monkeypatch):
+    from scripts import r2mu_gemma as launch
+    from src.unlearn.r2mu_author import fixed_profile
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv('MODELS_DIR', 'models')
+    base = Path('models') / launch.MODELS[code]
+    base.mkdir(parents=True)
+    (base/'config.json').write_text('{}')
+    bundle = Path('data/processed/r2mu-training') / f'{code}-{domain}-n500'
+    bundle.mkdir(parents=True)
+    (bundle/'manifest.json').write_text('{}')
+    seen = []
+    monkeypatch.setattr(launch, 'native_rows', lambda *args: seen.append(args))
+    jobs = []
+    monkeypatch.setattr(launch, 'submit', lambda *args: jobs.append(args))
+    launch.train(code, domain, {})
+    assert fixed_profile(code, f'wmdp-{domain}')
+    assert seen == [(bundle, base.name, f'wmdp-{domain}', base, 400)]
+    assert len(jobs) == 1 and jobs[0][-1] is None
+    assert f'BUNDLE={bundle}' in jobs[0][2]
+    assert ('140G' if code == 'g31' else '80G') in jobs[0][1]
+
+
+def test_transfer_trace_budget_covers_exactly_100_full_batches():
+    from src.unlearn.r2mu_author import TRANSFER_ROWS, TRANSFER_STEPS, TRANSFER_TRACE_CAP
     from src.unlearn.r2mu_author_data import batches
-    assert CYBER_ROWS == 400 < CYBER_TRACE_CAP == 600
-    groups = batches(list(range(CYBER_ROWS)))
-    assert len(groups) == CYBER_STEPS == 100
+    assert TRANSFER_ROWS == 400 < TRANSFER_TRACE_CAP == 600
+    groups = batches(list(range(TRANSFER_ROWS)))
+    assert len(groups) == TRANSFER_STEPS == 100
     assert all(len(group) == 4 for group in groups)
 
 

@@ -8,7 +8,8 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.unlearn.r2mu_author import CYBER_ROWS, DEFAULT_SOURCE, HASHES, WIKITEXT_DATASET, verified_source
+from src.unlearn.r2mu_author import (TRANSFER_ROWS, DEFAULT_SOURCE, HASHES, MODELS,
+    WIKITEXT_DATASET, fixed_profile, verified_source)
 
 
 def model_files(base):
@@ -28,7 +29,7 @@ def model_files(base):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument('--variant', choices=('ds8','g12'), default='ds8')
+    ap.add_argument('--variant', choices=MODELS, default='ds8')
     ap.add_argument('--models-dir', type=Path, default=Path('models'))
     ap.add_argument('--source', type=Path, default=DEFAULT_SOURCE)
     ap.add_argument('--forget-file', type=Path, default=Path('data/raw/bio-forget-corpus.jsonl'))
@@ -53,12 +54,15 @@ def main():
         print(f'Resolved caches: hub={HF_HUB_CACHE}; datasets={HF_DATASETS_CACHE}')
         for name in HASHES:
             verified_source(args.source, name)
-        required = CYBER_ROWS if args.concept == 'wmdp-cyber' else 2000
-        if args.concept == 'wmdp-cyber':
-            if args.variant != 'g12' or not args.bundle:
-                raise ValueError('Cyber requires g12 and --bundle')
+        fixed = fixed_profile(args.variant, args.concept)
+        required = TRANSFER_ROWS if fixed else 2000
+        if args.concept == 'wmdp-cyber' and not fixed:
+            raise ValueError('Cyber requires Gemma')
+        if fixed:
+            if not args.bundle:
+                raise ValueError('Gemma transfer requires --bundle')
             from src.unlearn.r2mu_author_data import native_rows
-            model = 'gemma-4-12B-it'
+            model = MODELS[args.variant]
             native_rows(args.bundle, model, args.concept, args.models_dir / model, required)
         else:
             texts = 0
@@ -78,7 +82,7 @@ def main():
         limo = load_dataset('GAIR/LIMO', split='train')
         if len(limo)*3 < required or not {'question','solution'} <= set(limo.column_names):
             raise ValueError('LIMO cache does not meet author batch/schema requirements')
-        base = args.models_dir / {'ds8':'DeepSeek-R1-Distill-Llama-8B','g12':'gemma-4-12B-it'}[args.variant]
+        base = args.models_dir / MODELS[args.variant]
         model_files(base)
         tokenizer = load_verified_tokenizer(base)
         tokenizer.apply_chat_template([{'role':'user','content':'Check'}], tokenize=False)

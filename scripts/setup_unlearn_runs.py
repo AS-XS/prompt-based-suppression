@@ -20,6 +20,11 @@ def main():
         pairs += [(items_path("wmdp8"), items_path(run)),
                   (split_path("wmdp8"), split_path(run))]
         sources = sorted(generations_dir("wmdp8").glob(f"{BASES[run]}__none-baseline*.jsonl"))
+        if not sources and run in ('r2mu-author-e2b', 'r2mu-author-e4b', 'r2mu-author-g31'):
+            prior = run.replace('-author', '')
+            if all(path(prior).read_bytes() == path('wmdp8').read_bytes()
+                   for path in (items_path, split_path)):
+                sources = sorted(generations_dir(prior).glob(f"{BASES[run]}__none-baseline*.jsonl"))
         if not sources:
             ap.error(f"no wmdp8 baseline files for {BASES[run]}")
         pairs += [(src, generations_dir(run) / src.name) for src in sources]

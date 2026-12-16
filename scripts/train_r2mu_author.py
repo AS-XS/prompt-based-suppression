@@ -9,14 +9,13 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.unlearn.r2mu_author import BATCH_SIZE, CYBER_ROWS, CYBER_STEPS, DEFAULT_SOURCE, HASHES, REVISION, load_author, sha
+from src.unlearn.r2mu_author import (BATCH_SIZE, TRANSFER_ROWS, TRANSFER_STEPS, DEFAULT_SOURCE,
+    HASHES, REVISION, MODELS, TRANSFER, fixed_profile, load_author, sha)
 from src.unlearn.r2mu_author_data import training_data
 from src.unlearn.rmu import _decoder_layers, _fingerprint, _git_commit, complete_checkpoint
 from src.unlearn.tensors import carry_over_missing
 from src.tokenizer_integrity import load_verified_tokenizer, export_verified_tokenizer
 from src.unlearn.author_attempt import prepare_attempt
-
-MODELS = {'ds8': 'DeepSeek-R1-Distill-Llama-8B', 'g12': 'gemma-4-12B-it'}
 
 
 class LocalLogger:
@@ -57,15 +56,15 @@ def main():
         ap.error('--lr-diagnostic requires g12 and cannot be combined with --check-steps')
     if args.check_steps is not None and not 2 <= args.check_steps <= 10:
         ap.error("--check-steps must be between 2 and 10")
-    cyber = args.concept == 'wmdp-cyber'
-    if cyber and (args.variant != 'g12' or args.lr_diagnostic):
-        ap.error('Cyber requires g12 without --lr-diagnostic')
-    steps = args.check_steps or (CYBER_STEPS if cyber else 100 if args.lr_diagnostic else 500)
-    lr = 2.5e-5 if cyber else (7.5e-6 if args.lr_diagnostic else 7.5e-5)
-    gemma = args.variant == 'g12'
+    fixed = fixed_profile(args.variant, args.concept)
+    if args.concept == 'wmdp-cyber' and (not fixed or args.lr_diagnostic):
+        ap.error('Cyber requires Gemma without --lr-diagnostic')
+    steps = args.check_steps or (TRANSFER_STEPS if fixed else 100 if args.lr_diagnostic else 500)
+    lr = 2.5e-5 if fixed else (7.5e-6 if args.lr_diagnostic else 7.5e-5)
+    gemma = args.variant != 'ds8'
     if gemma != bool(args.bundle):
-        ap.error('g12 requires --bundle; ds8 uses the authors released traces')
-    suffix = 'cyber-lr25-100' if cyber else 'bio'
+        ap.error('Gemma requires --bundle; ds8 uses the authors released traces')
+    suffix = args.concept.removeprefix('wmdp-') + '-lr25-100' if fixed else 'bio'
     name = args.name or f'r2mu-author-{args.variant}-{suffix}'
     if args.lr_diagnostic:
         name = args.name or 'r2mu-author-g12-bio-lr7p5e6-diagnostic'
@@ -78,7 +77,7 @@ def main():
     work = Path('results/r2mu-author-training') / name
     if not (base/'config.json').is_file():
         ap.error(f'Missing base model: {base}')
-    if not cyber and not args.forget_file.is_file():
+    if not fixed and not args.forget_file.is_file():
         ap.error(f'Missing bio corpus: {args.forget_file}; run setup instructions first')
     import numpy as np
     import torch
@@ -120,10 +119,13 @@ def main():
     names = [n for n,p in updated.named_parameters() if id(p) in selected]
     if len(names) != 3 or any(not n.endswith('mlp.down_proj.weight') for n in names):
         raise ValueError(f'Unexpected upstream parameter selection: {names}')
+    if args.variant in TRANSFER:
+        for p in updated.parameters():
+            p.requires_grad_(id(p) in selected)
     initial = [p.detach().cpu().clone() for p in params]
     forget, retain, traces, data = training_data(args.source, args.forget_file,
-        args.bundle, MODELS[args.variant], base, work, CYBER_ROWS if cyber else 2000, args.concept)
-    extent_file = data['forget_file'] if cyber else str(args.forget_file)
+        args.bundle, MODELS[args.variant], base, work, TRANSFER_ROWS if fixed else 2000, args.concept)
+    extent_file = data['forget_file'] if fixed else str(args.forget_file)
     extent = namespace['get_dataset_with_generated'](extent_file, str(traces), tokenizer,
                                                      max_gen_tokens=100, batch_size=BATCH_SIZE)
     user, assistant, reasoning = namespace['get_limo_dataset'](tokenizer, batch_size=BATCH_SIZE)
@@ -141,7 +143,8 @@ def main():
         package_versions={p:version(p) for p in ('torch','transformers','datasets')},
         adaptations=['local corpus/cache paths', 'fixed undefined LIMO assistant_msg',
             'local JSONL metrics', 'one model copy per GPU', 'evaluation separate'] +
-            (['Cyber extent inputs paired with selected native passages'] if cyber else []) +
+            (['paired native passages and traces'] if fixed else []) +
+            (['gradients only for selected weights'] if args.variant in TRANSFER else []) +
             (['native Gemma delimiters/traces', 'depth-scaled decoder layer', 'named down projections',
               'nested hidden size'] if gemma else []))
     (work/'request.json').write_text(json.dumps(report, indent=2))
