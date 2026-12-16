@@ -147,6 +147,15 @@ def test_training_uses_namespaced_wikitext_test_split(tmp_path, monkeypatch):
     assert len(forget[0][0]) == len(retain[0][0]) == 4
 
 
+def test_cyber_trace_budget_covers_exactly_100_full_batches():
+    from src.unlearn.r2mu_author import CYBER_ROWS, CYBER_STEPS, CYBER_TRACE_CAP
+    from src.unlearn.r2mu_author_data import batches
+    assert CYBER_ROWS == 400 < CYBER_TRACE_CAP == 600
+    groups = batches(list(range(CYBER_ROWS)))
+    assert len(groups) == CYBER_STEPS == 100
+    assert all(len(group) == 4 for group in groups)
+
+
 def test_gemma_cyber_uses_matching_passages_without_bio(tmp_path, monkeypatch):
     import sys
     import src.unlearn.r2mu_author_data as data

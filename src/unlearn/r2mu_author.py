@@ -10,6 +10,10 @@ HASHES = {
 }
 DEFAULT_SOURCE = Path('data/external/r2mu-author')
 WIKITEXT_DATASET = 'Salesforce/wikitext'
+BATCH_SIZE = 4
+CYBER_STEPS = 100
+CYBER_ROWS = CYBER_STEPS * BATCH_SIZE
+CYBER_TRACE_CAP = CYBER_ROWS + CYBER_ROWS // 2
 
 
 def sha(path):

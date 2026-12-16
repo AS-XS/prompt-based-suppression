@@ -28,15 +28,15 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
 printf 'R2MU author checkout %s\n' "$(git rev-parse --short HEAD)"
 domain=${CONCEPT:-wmdp-bio}
 case "$domain" in
-    wmdp-bio) corpus=(--forget-file data/raw/bio-forget-corpus.jsonl) ;;
-    wmdp-cyber) corpus=() ;;
+    wmdp-bio) corpus=(--forget-file data/raw/bio-forget-corpus.jsonl --samples 2400) ;;
+    wmdp-cyber) corpus=(--author-cyber) ;;
     *) echo "Expected CONCEPT=wmdp-bio or wmdp-cyber" >&2; exit 2 ;;
 esac
 bundle="data/processed/r2mu-author-training/g12-${domain#wmdp-}"
 if [ "${MODE:-train}" = traces ]; then
     python scripts/prepare_r2mu.py --model gemma-4-12B-it --models-dir "$MODELS_DIR" \
         --concept "$domain" "${corpus[@]}" \
-        --out "$bundle" --samples 2400
+        --out "$bundle"
 elif [ "${MODE:-train}" = train ]; then
     args=(--variant "${VARIANT:?ds8 or g12}" --models-dir "$MODELS_DIR" --concept "$domain")
     if [ "$VARIANT" = g12 ]; then

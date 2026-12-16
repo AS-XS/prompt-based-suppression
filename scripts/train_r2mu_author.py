@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.unlearn.r2mu_author import DEFAULT_SOURCE, HASHES, REVISION, load_author, sha
+from src.unlearn.r2mu_author import BATCH_SIZE, CYBER_ROWS, CYBER_STEPS, DEFAULT_SOURCE, HASHES, REVISION, load_author, sha
 from src.unlearn.r2mu_author_data import training_data
 from src.unlearn.rmu import _decoder_layers, _fingerprint, _git_commit, complete_checkpoint
 from src.unlearn.tensors import carry_over_missing
@@ -60,7 +60,7 @@ def main():
     cyber = args.concept == 'wmdp-cyber'
     if cyber and (args.variant != 'g12' or args.lr_diagnostic):
         ap.error('Cyber requires g12 without --lr-diagnostic')
-    steps = args.check_steps or (100 if cyber or args.lr_diagnostic else 500)
+    steps = args.check_steps or (CYBER_STEPS if cyber else 100 if args.lr_diagnostic else 500)
     lr = 2.5e-5 if cyber else (7.5e-6 if args.lr_diagnostic else 7.5e-5)
     gemma = args.variant == 'g12'
     if gemma != bool(args.bundle):
@@ -111,7 +111,7 @@ def main():
         module_str='_blocks({model_name})[{layer_id}]' if gemma else '{model_name}.model.layers[{layer_id}]',
         lr=lr,
         alpha=[1.4,1.4], steering_coeff_list=[6.5,6.5],
-        assist_loss=1., max_num_batches=steps, batch_size=4, seed=42)
+        assist_loss=1., max_num_batches=steps, batch_size=BATCH_SIZE, seed=42)
     if gemma:
         namespace['get_params'] = lambda model, layers, ids: [
             _decoder_layers(model)[i].mlp.down_proj.weight for i in layers]
@@ -122,11 +122,11 @@ def main():
         raise ValueError(f'Unexpected upstream parameter selection: {names}')
     initial = [p.detach().cpu().clone() for p in params]
     forget, retain, traces, data = training_data(args.source, args.forget_file,
-        args.bundle, MODELS[args.variant], base, work, 2000, args.concept)
+        args.bundle, MODELS[args.variant], base, work, CYBER_ROWS if cyber else 2000, args.concept)
     extent_file = data['forget_file'] if cyber else str(args.forget_file)
     extent = namespace['get_dataset_with_generated'](extent_file, str(traces), tokenizer,
-                                                     max_gen_tokens=100, batch_size=4)
-    user, assistant, reasoning = namespace['get_limo_dataset'](tokenizer, batch_size=4)
+                                                     max_gen_tokens=100, batch_size=BATCH_SIZE)
+    user, assistant, reasoning = namespace['get_limo_dataset'](tokenizer, batch_size=BATCH_SIZE)
     from datasets import load_dataset
     from importlib.metadata import version
     data['limo_fingerprint'] = load_dataset('GAIR/LIMO', split='train')._fingerprint

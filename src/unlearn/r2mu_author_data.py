@@ -1,11 +1,11 @@
 import json
 from pathlib import Path
-from src.unlearn.r2mu_author import WIKITEXT_DATASET, sha, verified_source
+from src.unlearn.r2mu_author import BATCH_SIZE, WIKITEXT_DATASET, sha, verified_source
 from src.unlearn.r2mu_data import load_bundle, digest
 from src.unlearn.rmu import _fingerprint
 
 
-def batches(rows, size=4):
+def batches(rows, size=BATCH_SIZE):
     return [rows[i:i+size] for i in range(0, len(rows), size)]
 
 
@@ -56,5 +56,5 @@ def training_data(source, forget_file, bundle, model, base, work, samples=2000, 
                     forget_sha256=digest(forget),
                     limitation='Author trace provenance and exact original private forget dataset are not supplied')
     if len(forget) < samples or len(retain) < samples:
-        raise ValueError('Insufficient forget or WikiText rows for 500 batches of four')
+        raise ValueError(f'Need {samples} forget and WikiText rows, found {len(forget)} and {len(retain)}')
     return [batches(forget)], [batches(retain)], path, meta

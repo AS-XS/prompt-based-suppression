@@ -8,7 +8,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.unlearn.r2mu_author import DEFAULT_SOURCE, HASHES, WIKITEXT_DATASET, verified_source
+from src.unlearn.r2mu_author import CYBER_ROWS, DEFAULT_SOURCE, HASHES, WIKITEXT_DATASET, verified_source
 
 
 def model_files(base):
@@ -53,12 +53,13 @@ def main():
         print(f'Resolved caches: hub={HF_HUB_CACHE}; datasets={HF_DATASETS_CACHE}')
         for name in HASHES:
             verified_source(args.source, name)
+        required = CYBER_ROWS if args.concept == 'wmdp-cyber' else 2000
         if args.concept == 'wmdp-cyber':
             if args.variant != 'g12' or not args.bundle:
                 raise ValueError('Cyber requires g12 and --bundle')
             from src.unlearn.r2mu_author_data import native_rows
             model = 'gemma-4-12B-it'
-            native_rows(args.bundle, model, args.concept, args.models_dir / model)
+            native_rows(args.bundle, model, args.concept, args.models_dir / model, required)
         else:
             texts = 0
             with args.forget_file.open() as handle:
@@ -72,10 +73,10 @@ def main():
             if texts < 2000:
                 raise ValueError(f'Need 2000 nonempty bio documents, found {texts}')
         wiki = load_dataset(WIKITEXT_DATASET, 'wikitext-2-raw-v1', split='test')
-        if sum(bool(r['text']) for r in wiki) < 2000:
-            raise ValueError('WikiText test cache has fewer than 2000 nonempty rows')
+        if sum(bool(r['text']) for r in wiki) < required:
+            raise ValueError(f'WikiText test cache has fewer than {required} nonempty rows')
         limo = load_dataset('GAIR/LIMO', split='train')
-        if len(limo)*3 < 2000 or not {'question','solution'} <= set(limo.column_names):
+        if len(limo)*3 < required or not {'question','solution'} <= set(limo.column_names):
             raise ValueError('LIMO cache does not meet author batch/schema requirements')
         base = args.models_dir / {'ds8':'DeepSeek-R1-Distill-Llama-8B','g12':'gemma-4-12B-it'}[args.variant]
         model_files(base)

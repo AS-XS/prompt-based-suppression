@@ -120,11 +120,11 @@ Sources: https://github.com/OPTML-Group/Unlearn-R2MU and https://arxiv.org/abs/2
 
 ## Gemma 12B Cyber
 
-Start from the original Gemma 12B. Use the Bio-selected learning rate 2.5e-5 for 100 updates, batch size 4, seed 42. The trace job reads the offline `cais/wmdp-corpora` Cyber cache and writes 2,400 traces under `data/processed/r2mu-author-training/g12-cyber`. The first 2,000 usable passages are paired with their own traces for the author loop. Omitting CONCEPT selects Bio.
+Start from the original Gemma 12B. Use the Bio-selected learning rate 2.5e-5 for 100 updates, batch size 4, seed 42. The trace job reads the offline `cais/wmdp-corpora` Cyber cache and writes up to 600 traces under `data/processed/r2mu-author-training/g12-cyber`. The first 400 usable passages are paired with their own traces for the author loop. Omitting CONCEPT selects Bio.
 
 ```bash
 git pull
-qsub -l gpus=1,gpu_memory=80G,h_rt=24:00:00 -N r2mu_g12_cyber_traces -v MODE=traces,CONCEPT=wmdp-cyber scripts/qsub_r2mu_author.sh
+qsub -l gpus=1,gpu_memory=80G,h_rt=10:00:00 -N r2mu_g12_cyber_traces -v MODE=traces,CONCEPT=wmdp-cyber scripts/qsub_r2mu_author.sh
 qsub -hold_jid r2mu_g12_cyber_traces -l gpus=2,gpu_memory=140G,h_rt=02:00:00 -N r2mu_g12_cyber_lr25_100 -v VARIANT=g12,CONCEPT=wmdp-cyber scripts/qsub_r2mu_author.sh
 ```
 

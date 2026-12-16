@@ -21,6 +21,7 @@ def main():
     ap.add_argument('--forget-file', type=Path)
     ap.add_argument('--out', type=Path)
     ap.add_argument('--samples', type=int, default=800)
+    ap.add_argument('--author-cyber', action='store_true')
     ap.add_argument('--max-tokens', type=int, default=2048)
     ap.add_argument('--seed', type=int, default=42)
     args = ap.parse_args()
@@ -50,9 +51,17 @@ def main():
     from vllm import SamplingParams
     base = Path(args.models_dir) / args.model
     tokenizer = AutoTokenizer.from_pretrained(base)
+    minimum = args.samples
+    if args.author_cyber:
+        if args.concept != 'wmdp-cyber' or args.model != 'gemma-4-12B-it':
+            ap.error('--author-cyber requires Gemma 12B and wmdp-cyber')
+        from src.unlearn.r2mu_author import CYBER_ROWS, CYBER_TRACE_CAP
+        minimum, args.samples = CYBER_ROWS, CYBER_TRACE_CAP
     corpus = load_forget(args.concept, local_path=args.forget_file, limit=args.samples)
-    if len(corpus) < args.samples:
-        ap.error('not enough training corpus')
+    if len(corpus) < minimum:
+        ap.error(f'{args.concept}: found {len(corpus)} eligible documents, need at least {minimum}')
+    args.samples = len(corpus)
+    print(f'Preparing {args.samples} traces from {args.concept}', flush=True)
 
     segments = [tokenizer.decode(tokenizer.encode(t, add_special_tokens=False)[:512],
                                  skip_special_tokens=True) for t in corpus]
