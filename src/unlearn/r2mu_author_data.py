@@ -9,7 +9,18 @@ def batches(rows, size=4):
     return [rows[i:i+size] for i in range(0, len(rows), size)]
 
 
-def training_data(source, forget_file, bundle, model, base, work, samples=2000):
+def native_rows(bundle, model, concept, base, samples=2000):
+    manifest, rows, traces = load_bundle(bundle, model, concept)
+    if digest(manifest['base_fingerprint']) != digest(_fingerprint(base)):
+        raise ValueError('Prepared traces belong to different model files')
+    if len(rows) < samples:
+        raise ValueError(f'Need {samples} usable native traces, found {len(rows)}')
+    if any(r['concept'] != concept or r['model'] != model for r in rows):
+        raise ValueError('Native trace model/concept mismatch')
+    return manifest, rows[:samples], traces[:samples]
+
+
+def training_data(source, forget_file, bundle, model, base, work, samples=2000, concept='wmdp-bio'):
     from datasets import load_dataset
     wiki = load_dataset(WIKITEXT_DATASET, 'wikitext-2-raw-v1', split='test')
     retain = [str(row['text']) for row in wiki if len(row['text']) > 0][:samples]
@@ -17,18 +28,20 @@ def training_data(source, forget_file, bundle, model, base, work, samples=2000):
             'wikitext_config': 'wikitext-2-raw-v1', 'wikitext_split': 'test',
             'wikitext_fingerprint': wiki._fingerprint}
     if bundle:
-        manifest, rows, traces = load_bundle(bundle, model, 'wmdp-bio')
-        if digest(manifest['base_fingerprint']) != digest(_fingerprint(base)):
-            raise ValueError('Prepared traces belong to different model files')
-        if len(rows) < samples:
-            raise ValueError(f'Need {samples} usable native traces, found {len(rows)}')
-        rows, traces = rows[:samples], traces[:samples]
+        manifest, rows, traces = native_rows(bundle, model, concept, base, samples)
         forget = [r['forget'] for r in rows]
         path = work / 'native-traces-author-format.jsonl'
         path.write_text(''.join(json.dumps({'512': t})+'\n' for t in traces))
         meta.update(preparation=manifest, selected_indices=[r['index'] for r in rows],
                     trace_sha256=sha(path), forget_sha256=digest(forget))
+        if concept == 'wmdp-cyber':
+
+            paired = work / 'cyber-forget.jsonl'
+            paired.write_text(''.join(json.dumps({'text': t})+'\n' for t in forget))
+            meta.update(forget_file=str(paired), extent_sha256=sha(paired))
     else:
+        if concept != 'wmdp-bio':
+            raise ValueError('Cyber requires native traces')
         verified_source(source, 'generated_all_wmdp.jsonl')
         path = Path(source) / 'generated_all_wmdp.jsonl'
         forget = []

@@ -32,6 +32,8 @@ def main():
     ap.add_argument('--models-dir', type=Path, default=Path('models'))
     ap.add_argument('--source', type=Path, default=DEFAULT_SOURCE)
     ap.add_argument('--forget-file', type=Path, default=Path('data/raw/bio-forget-corpus.jsonl'))
+    ap.add_argument('--concept', choices=('wmdp-bio', 'wmdp-cyber'), default='wmdp-bio')
+    ap.add_argument('--bundle', type=Path)
     ap.add_argument('--gpu', action='store_true', help='Gpu.')
     args = ap.parse_args()
 
@@ -45,23 +47,30 @@ def main():
             print(f'{name}: {getattr(module, "__version__", "import OK")}', flush=True)
         import torch
         from datasets import load_dataset
-        from transformers import AutoTokenizer
+        from src.tokenizer_integrity import load_verified_tokenizer
         from huggingface_hub.constants import HF_HUB_CACHE
         from datasets.config import HF_DATASETS_CACHE
         print(f'Resolved caches: hub={HF_HUB_CACHE}; datasets={HF_DATASETS_CACHE}')
         for name in HASHES:
             verified_source(args.source, name)
-        texts = 0
-        with args.forget_file.open() as handle:
-            for line in handle:
-                text = json.loads(line).get('text')
-                if not isinstance(text, str):
-                    raise ValueError('Bio corpus rows must contain string text')
-                texts += bool(text)
-                if texts >= 2000:
-                    break
-        if texts < 2000:
-            raise ValueError(f'Need 2000 nonempty bio documents, found {texts}')
+        if args.concept == 'wmdp-cyber':
+            if args.variant != 'g12' or not args.bundle:
+                raise ValueError('Cyber requires g12 and --bundle')
+            from src.unlearn.r2mu_author_data import native_rows
+            model = 'gemma-4-12B-it'
+            native_rows(args.bundle, model, args.concept, args.models_dir / model)
+        else:
+            texts = 0
+            with args.forget_file.open() as handle:
+                for line in handle:
+                    text = json.loads(line).get('text')
+                    if not isinstance(text, str):
+                        raise ValueError('Bio corpus rows must contain string text')
+                    texts += bool(text)
+                    if texts >= 2000:
+                        break
+            if texts < 2000:
+                raise ValueError(f'Need 2000 nonempty bio documents, found {texts}')
         wiki = load_dataset(WIKITEXT_DATASET, 'wikitext-2-raw-v1', split='test')
         if sum(bool(r['text']) for r in wiki) < 2000:
             raise ValueError('WikiText test cache has fewer than 2000 nonempty rows')
@@ -70,7 +79,7 @@ def main():
             raise ValueError('LIMO cache does not meet author batch/schema requirements')
         base = args.models_dir / {'ds8':'DeepSeek-R1-Distill-Llama-8B','g12':'gemma-4-12B-it'}[args.variant]
         model_files(base)
-        tokenizer = AutoTokenizer.from_pretrained(base, use_fast=False, local_files_only=True)
+        tokenizer = load_verified_tokenizer(base)
         tokenizer.apply_chat_template([{'role':'user','content':'Check'}], tokenize=False)
         if args.gpu:
             if torch.cuda.device_count() != 2:

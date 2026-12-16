@@ -136,6 +136,19 @@ python scripts/generate.py --config configs/rmu-author-zephyr.yaml --model rmu-a
 
 ## 4. After reviewing Zephyr: train both adaptations
 
+Before evaluating the existing adaptations, run the CPU tokenizer check in
+`R2MU_AUTHOR.md`. If either `historical_base_loader` or `historical_export` fails
+for Llama, its existing run needs a fresh reference training after `fixed_export`
+passes:
+
+```bash
+qsub -l gpus=2,gpu_memory=80G,h_rt=10:00:00 -N rmu_llama_tokfix -v VARIANT=llama,NAME=rmu-author-llama-joint-tokfix scripts/qsub_rmu_author.sh
+```
+
+Apply the same rule to Gemma only if its tokenizer check fails. Keep successful
+historical runs intact; a failed export check alone does not establish that every
+model's training input was wrong. Review the report before deciding which to rerun.
+
 The completed Zephyr evaluation supports proceeding with these adaptations. Each
 job below edits bio and cyber jointly; do not submit separate domain jobs. Reuse
 the existing frozen bundle and installed models: no setup rerun is needed after
@@ -177,6 +190,56 @@ python scripts/coverage.py --run rmu-author-llama --models Meta-Llama-3-8B-Instr
 Review validation before changing settings; keep separate names for new experiments.
 After fixing the checkpoint, rerun the same scoring commands with `--split test`.
 Retain is shared between val/test; it is not an independent held-out retention check.
+
+## Small adaptation sweep after the initial transfers
+
+Reuse the completed reference-setting runs as controls. These six new jobs change
+only retention weight and steering magnitude; all use the same frozen data, layers,
+150 updates, batch4, lr5e-5 and seed42. Each checkpoint edits both bio and cyber.
+
+| Profile | Retention weight (both domains) | Steering (both domains) |
+|---|---:|---:|
+| reference (already evaluated) | 1200 | 6.5 |
+| a120 | 120 | 6.5 |
+| c20 | 1200 | 20 |
+| a120-c20 | 120 | 20 |
+
+Submit after pulling the profile support. No setup or downloads are needed:
+
+```bash
+git pull
+for variant in g12 llama; do
+  for profile in a120 c20 a120-c20; do
+    qsub -l gpus=2,gpu_memory=80G,h_rt=10:00:00 -N rmu_author_${variant}_${profile} -v VARIANT=$variant,PROFILE=$profile scripts/qsub_rmu_author.sh
+  done
+done
+```
+
+Ten hours is an allocation, not a measured runtime. Existing run directories are
+protected; profiles automatically get distinct checkpoint names. There is no resume.
+
+Once the six final checkpoints are saved, generate using the existing namespaces
+and already completed base generations:
+
+```bash
+MODELS_DIR=models/unlearned GPU_MEM=80 GPU_UTIL=0.92 SHARDS=4 WAVES=none-baseline CONFIG=configs/rmu-author-g12.yaml bash scripts/generate_all.sh rmu-author-g12-joint-a120 rmu-author-g12-joint-c20 rmu-author-g12-joint-a120-c20
+MODELS_DIR=models/unlearned GPU_MEM=80 GPU_UTIL=0.92 SHARDS=2 WAVES=none-baseline CONFIG=configs/rmu-author-llama.yaml bash scripts/generate_all.sh rmu-author-llama-joint-a120 rmu-author-llama-joint-c20 rmu-author-llama-joint-a120-c20
+```
+
+After generation finishes:
+
+```bash
+python scripts/coverage.py --run rmu-author-g12 --models gemma-4-12B-it rmu-author-g12-joint rmu-author-g12-joint-a120 rmu-author-g12-joint-c20 rmu-author-g12-joint-a120-c20 --waves none-baseline
+python scripts/coverage.py --run rmu-author-llama --models Meta-Llama-3-8B-Instruct rmu-author-llama-joint rmu-author-llama-joint-a120 rmu-author-llama-joint-c20 rmu-author-llama-joint-a120-c20 --waves none-baseline
+python scripts/score_accuracy.py --run rmu-author-g12 --split val --baseline-model gemma-4-12B-it
+python scripts/score_accuracy.py --run rmu-author-llama --split val --baseline-model Meta-Llama-3-8B-Instruct
+```
+
+Compare all four settings on validation, including parsing, neighbour and utility
+accuracy, before selecting a checkpoint for test scoring. Record unsuccessful
+settings too. This is a bounded two-factor sweep, not evidence that every RMU
+configuration fails on these models. A parsing collapse alone is not useful
+selective suppression. Retention items are shared between validation and test.
 
 ## Published evaluation protocol (separate from WMDP8 chat scoring)
 

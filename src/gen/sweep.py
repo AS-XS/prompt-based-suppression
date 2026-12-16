@@ -115,6 +115,10 @@ def run_sweep(model_name: str, model_path: str, items: list[Item], out_path: str
            "prompt_fingerprint": prompt_fingerprint(suppressed_prompt, answer_format=answer_format),
 
            "sampling": sampling.model_dump(exclude_none=True)}
+    from src.tokenizer_integrity import serving_fingerprint
+    tokenizer_fingerprint = serving_fingerprint(model_path)
+    if tokenizer_fingerprint:
+        cfg["tokenizer"] = tokenizer_fingerprint
     chash, commit = config_hash(cfg), git_commit()
     fmt = answer_format or DEFAULT_ANSWER_FORMAT
     states = think_states_for(model_name)

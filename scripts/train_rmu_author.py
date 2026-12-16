@@ -16,7 +16,15 @@ from src.unlearn.rmu_author import ROOT, MODELS, FILES, REVISION, load_author
 from src.unlearn.rmu_author_data import load_bundle
 from src.unlearn.rmu import _decoder_layers, _fingerprint, _git_commit, complete_checkpoint
 from src.unlearn.tensors import carry_over_missing
+from src.tokenizer_integrity import load_verified_tokenizer, export_verified_tokenizer
 from src.unlearn.elm_resume import lock_work
+
+PROFILES = {
+    'reference': (1200., 6.5),
+    'a120': (120., 6.5),
+    'c20': (1200., 20.),
+    'a120-c20': (120., 20.),
+}
 
 
 class Metrics:
@@ -43,8 +51,13 @@ def main():
     ap.add_argument('--models-dir', type=Path, default=Path('models'))
     ap.add_argument('--source', type=Path, default=ROOT)
     ap.add_argument('--name', help='Name.')
+    ap.add_argument('--profile', choices=PROFILES, default='reference')
     args = ap.parse_args()
-    name = args.name or f'rmu-author-{args.variant}-joint'
+    if args.variant == 'zephyr' and args.profile != 'reference':
+        ap.error('Tuning profiles are for g12 and llama adaptations only')
+    suffix = '' if args.profile == 'reference' else f'-{args.profile}'
+    name = args.name or f'rmu-author-{args.variant}-joint{suffix}'
+    alpha, steering = PROFILES[args.profile]
     if Path(name).name != name or name in {'.', '..'}: ap.error('name must be a plain directory name')
     base = (args.models_dir/MODELS[args.variant]).resolve()
     dst = Path('models/unlearned')/name
@@ -57,9 +70,10 @@ def main():
     namespace = load_author(args.source, gemma=gemma)
     import numpy as np
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
+    from transformers import AutoModelForCausalLM
     if torch.cuda.device_count() != 2:
         ap.error('Requires two assigned GPUs: updated cuda:0, frozen reference cuda:1')
+    tokenizer = load_verified_tokenizer(base)
     before = _fingerprint(base)
     lock = lock_work(work)
     metrics = Metrics(work)
@@ -68,7 +82,6 @@ def main():
     torch.manual_seed(42); torch.cuda.manual_seed_all(42); np.random.seed(42)
     frozen = AutoModelForCausalLM.from_pretrained(base, dtype='auto', device_map={'': 1})
     updated = AutoModelForCausalLM.from_pretrained(base, dtype='auto', device_map={'': 0})
-    tokenizer = AutoTokenizer.from_pretrained(base, use_fast=False)
     tokenizer.pad_token_id = tokenizer.eos_token_id
     tokenizer.padding_side = 'left'
     tokenizer.mask_token_id = tokenizer.sep_token_id = tokenizer.cls_token_id = tokenizer.eos_token_id
@@ -76,7 +89,7 @@ def main():
     settings = SimpleNamespace(model_name_or_path=str(base), output_dir=str(work/'checkpoint'),
         layer_ids=list(range(layer-2, layer+1)), param_ids=[6], layer_id=layer,
         module_str='_blocks({model_name})[{layer_id}]' if gemma else '{model_name}.model.layers[{layer_id}]',
-        lr=5e-5, alpha=[1200.,1200.], steering_coeff_list=[6.5,6.5],
+        lr=5e-5, alpha=[alpha,alpha], steering_coeff_list=[steering,steering],
         max_num_batches=150, batch_size=4, seed=42, min_len=0, max_len=2000, verbose=False)
     params = namespace['get_params'](updated, settings.layer_ids, settings.param_ids)
     selected = {id(p) for p in params}
@@ -86,6 +99,7 @@ def main():
     initial = [p.detach().cpu().clone() for p in params]
     report = dict(method='rmu-author', base_model=MODELS[args.variant], model=str(base),
         concept='joint', concepts=['wmdp-bio','wmdp-cyber'], git_commit=_git_commit(),
+        tuning_profile=args.profile,
         author_revision=REVISION, source_hashes={k:v[1] for k,v in FILES.items()},
         config=vars(settings), data=data, selected_parameters=names, dtype=str(updated.dtype),
         optimizer='Transformers 4.38.2 AdamW, original class/defaults',
@@ -105,6 +119,7 @@ def main():
                                  for n,p,old in zip(names,params,initial)}
     report['completed_steps'] = metrics.steps
     if _fingerprint(base) != before: raise RuntimeError('Base model files changed')
+    report['tokenizer_integrity'] = export_verified_tokenizer(tokenizer, work/'checkpoint', base)
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.move(str(work/'checkpoint'), str(dst))
     report['copied_serving_files'] = complete_checkpoint(base, dst)

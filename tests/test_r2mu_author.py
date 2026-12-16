@@ -147,6 +147,30 @@ def test_training_uses_namespaced_wikitext_test_split(tmp_path, monkeypatch):
     assert len(forget[0][0]) == len(retain[0][0]) == 4
 
 
+def test_gemma_cyber_uses_matching_passages_without_bio(tmp_path, monkeypatch):
+    import sys
+    import src.unlearn.r2mu_author_data as data
+    class Wiki(list):
+        _fingerprint = 'fixture'
+    wiki = Wiki([{'text':'retain'}] * 2)
+    monkeypatch.setitem(sys.modules, 'datasets', SimpleNamespace(load_dataset=lambda *a, **kw: wiki))
+    model, concept = 'gemma-4-12B-it', 'wmdp-cyber'
+    rows = [dict(index=i, model=model, concept=concept, forget=str(i)) for i in (0, 2)]
+    def bundle(directory, requested_model, requested_concept):
+        assert (requested_model, requested_concept) == (model, concept)
+        return {'base_fingerprint': {}}, rows, ['first', 'third']
+    monkeypatch.setattr(data, 'load_bundle', bundle)
+    monkeypatch.setattr(data, '_fingerprint', lambda base: {})
+    _, _, traces, meta = data.training_data(tmp_path, None, tmp_path, model, tmp_path,
+                                            tmp_path, samples=2, concept=concept)
+    assert meta['selected_indices'] == [0, 2]
+    assert [json.loads(s)['text'] for s in Path(meta['forget_file']).read_text().splitlines()] == ['0', '2']
+    assert [json.loads(s)['512'] for s in traces.read_text().splitlines()] == ['first', 'third']
+    rows[0]['concept'] = 'wmdp-bio'
+    with pytest.raises(ValueError, match='mismatch'):
+        data.native_rows(tmp_path, model, concept, tmp_path, samples=2)
+
+
 def test_setup_caches_same_namespaced_wikitext(tmp_path, monkeypatch):
     import sys
     import scripts.setup_r2mu_author as setup

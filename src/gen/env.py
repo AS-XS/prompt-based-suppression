@@ -113,6 +113,11 @@ def make_llm(model: str, backend: str = "FLASH_ATTN", **kwargs):
 
     from vllm import LLM
 
+    from src.tokenizer_integrity import serving_tokenizer, verify_tokenizer
+    verified_path = serving_tokenizer(model) if "tokenizer" not in kwargs else None
+    if verified_path:
+        kwargs["tokenizer"] = verified_path
+
     name = model.lower()
     if "hf_overrides" not in kwargs:  
         fix = _hf_override_for(model)
@@ -121,16 +126,19 @@ def make_llm(model: str, backend: str = "FLASH_ATTN", **kwargs):
     if backend and any(k in name for k in _NO_FLASH_ATTN):
         backend = None
     if not backend:
-        return LLM(model=model, **kwargs)
-    try:
-        return LLM(model=model, attention_backend=backend, **kwargs)
-    except TypeError:
-        return LLM(model=model, **kwargs)
-    except Exception as e:
-
-        print(f"[make_llm] {backend} rejected for {model} ({type(e).__name__}) — "
-              f"retrying with vLLM's default backend", flush=True)
-        return LLM(model=model, **kwargs)
+        engine = LLM(model=model, **kwargs)
+    else:
+        try:
+            engine = LLM(model=model, attention_backend=backend, **kwargs)
+        except TypeError:
+            engine = LLM(model=model, **kwargs)
+        except Exception as e:
+            print(f"[make_llm] {backend} rejected for {model} ({type(e).__name__}) — "
+                  f"retrying with vLLM's default backend", flush=True)
+            engine = LLM(model=model, **kwargs)
+    if verified_path:
+        verify_tokenizer(engine.get_tokenizer(), model)
+    return engine
 
 
 RESOLVED_KEYS = ("temperature", "top_p", "top_k", "min_p", "repetition_penalty",

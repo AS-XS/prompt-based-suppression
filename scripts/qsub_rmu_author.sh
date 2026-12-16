@@ -28,4 +28,5 @@ export HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 HF_DATASETS_OFFLINE=1
 printf 'RMU author checkout %s\n' "$(git rev-parse --short HEAD)"
 args=(--variant "${VARIANT:?zephyr, g12 or llama}" --models-dir "$MODELS_DIR")
 if [ -n "${NAME:-}" ]; then args+=(--name "$NAME"); fi
+if [ -n "${PROFILE:-}" ]; then args+=(--profile "$PROFILE"); fi
 python scripts/train_rmu_author.py "${args[@]}"

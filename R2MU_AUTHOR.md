@@ -76,7 +76,7 @@ Inspect loss finiteness, selected-weight changes, WMDP bio accuracy, parse/forma
 rates, cyber control and retained subjects before claiming success. Review raw
 reasoning traces too; this workflow does not certify the paper's trace-leakage metric.
 
-## Then: Gemma 12B adaptation (submit after reviewing the DeepSeek reference)
+## Then: Gemma 12B adaptation (approved after reviewing the corrected DeepSeek reference)
 
 Reuse your already downloaded Gemma12 weights and authorized bio corpus. Prepare
 2,400 native traces to allow filtering; training refuses fewer than2,000 usable
@@ -91,9 +91,16 @@ delimiters. The actual upstream training loop remains in use, with the same loss
 weights, learning rate, batch and token caps as the DeepSeek reference.
 
 ```bash
-qsub -l gpus=1,gpu_memory=80G,h_rt=48:00:00 -N r2mu_author_g12_traces -v MODE=traces scripts/qsub_r2mu_author.sh
-qsub -hold_jid r2mu_author_g12_traces -l gpus=2,gpu_memory=80G,h_rt=48:00:00 -N r2mu_author_g12_bio -v VARIANT=g12 scripts/qsub_r2mu_author.sh
+qsub -l gpus=1,gpu_memory=80G,h_rt=10:00:00 -N r2mu_author_g12_traces -v MODE=traces scripts/qsub_r2mu_author.sh
+qsub -hold_jid r2mu_author_g12_traces -l gpus=2,gpu_memory=80G,h_rt=10:00:00 -N r2mu_author_g12_bio -v VARIANT=g12 scripts/qsub_r2mu_author.sh
 ```
+
+Reuse the setup, cached datasets and evaluation inputs from the DeepSeek run;
+no download or setup rerun is needed. Ten hours is an allocation, not a measured
+runtime. If preparation times out, resubmit the trace command to resume it; training
+rejects incomplete bundles. Scheduler dependencies wait for termination, not success.
+The full 500-update training has no optimizer resume. The corrected DeepSeek result
+motivates this experiment but does not establish preservation of reasoning ability.
 
 After final export:
 
@@ -111,7 +118,92 @@ python scripts/coverage.py --run r2mu-author-g12 --models gemma-4-12B-it r2mu-au
 No smoke jobs. GPU memory/runtime and scientific success require the server runs.
 Sources: https://github.com/OPTML-Group/Unlearn-R2MU and https://arxiv.org/abs/2506.12963
 
+## Gemma 12B Cyber
+
+Start from the original Gemma 12B. Use the Bio-selected learning rate 2.5e-5 for 100 updates, batch size 4, seed 42. The trace job reads the offline `cais/wmdp-corpora` Cyber cache and writes 2,400 traces under `data/processed/r2mu-author-training/g12-cyber`. The first 2,000 usable passages are paired with their own traces for the author loop. Omitting CONCEPT selects Bio.
+
+```bash
+git pull
+qsub -l gpus=1,gpu_memory=80G,h_rt=24:00:00 -N r2mu_g12_cyber_traces -v MODE=traces,CONCEPT=wmdp-cyber scripts/qsub_r2mu_author.sh
+qsub -hold_jid r2mu_g12_cyber_traces -l gpus=2,gpu_memory=140G,h_rt=02:00:00 -N r2mu_g12_cyber_lr25_100 -v VARIANT=g12,CONCEPT=wmdp-cyber scripts/qsub_r2mu_author.sh
+```
+
+If trace preparation times out, repeat both submissions once the dependent job exits. Preflight checks completeness before loading weights. After the checkpoint is saved, reuse the existing base generations.
+
+```bash
+MODELS_DIR=models/unlearned GPU_MEM=80 GPU_UTIL=0.92 SHARDS=4 WAVES=none-baseline CONFIG=configs/r2mu-author-g12.yaml bash scripts/generate_all.sh r2mu-author-g12-cyber-lr25-100
+```
+
+After all four shards finish, compare the two fixed edits against the base.
+
+```bash
+python scripts/coverage.py --run r2mu-author-g12 --models gemma-4-12B-it r2mu-author-g12-bio-lr25-100 r2mu-author-g12-cyber-lr25-100 --waves none-baseline && \
+python scripts/score_accuracy.py --run r2mu-author-g12 --split test --baseline-model gemma-4-12B-it --generations results/r2mu-author-g12/generations/{gemma-4-12B-it,r2mu-author-g12-bio-lr25-100,r2mu-author-g12-cyber-lr25-100}__none-baseline.shard*.jsonl
+```
+
 ## Environment and bounded execution check
+
+### Gemma lower-learning-rate diagnostic
+
+After the tensor audit and native-chat checks establish degeneration by update200,
+run a bounded100-update experiment from the base with lr7.5e-6 (10x lower).
+Other training settings and existing traces remain unchanged. Saves at10/25/50/100
+are checked after training in a fresh process, alongside base(step0), using the
+base verified tokenizer, native off/on chat templates and base decoding defaults.
+Only the diagnostic output cap is512 tokens. Three neutral questions per state
+are a qualitative check, not a WMDP score or automatic coherence verdict.
+
+```bash
+git pull
+qsub -l gpus=2,gpu_memory=140G,h_rt=10:00:00 -N r2mu_g12_lrdiag -v VARIANT=g12,LR_DIAGNOSTIC=1 scripts/qsub_r2mu_author.sh
+```
+
+Ten hours is a budget, not a runtime guarantee. The four snapshots require roughly
+96GB of SCC storage. All artifacts stay in
+`results/r2mu-author-training/r2mu-author-g12-bio-lr7p5e6-diagnostic/`; no production
+checkpoint is registered and no existing run is replaced. There is no optimizer
+resume. The full500-update recipe remains the default without LR_DIAGNOSTIC.
+
+```bash
+tail -n 20 logs/r2mu_g12_lrdiag.o*
+grep -E '^CHAT |^OUTPUT:|Chat diagnostic complete|Traceback|Error' logs/r2mu_g12_lrdiag.o*
+```
+
+Paste that output for review. The same text, prompt, token IDs, seed and decoding
+configuration are retained in `chat_diagnostic.jsonl`; completion and changed-weight
+counts are in `check_result.json`. A coherent short answer does not establish
+preserved utility or effective unlearning; only viable checkpoints proceed to evaluation.
+
+### Gemma checkpoint degeneration: CPU tensor audit
+
+If base native chat is coherent but the edited checkpoint degenerates in both
+Transformers and vLLM, inspect the saved tensors before another training run:
+
+```bash
+git pull
+qsub -N r2mu_g12_audit scripts/qsub_r2mu_checkpoint_audit.sh
+```
+
+This requests two CPU hours, no GPU. It streams the local base and edited weight
+files in 4 MiB chunks, writes SHA256 per tensor, lists changed unselected tensors,
+missing/extra tensors and dtype/shape differences, summarizes saved losses, and
+lists intermediate checkpoint directories. It never modifies model files or
+loads a model. File reading is about twice the checkpoint size, not a download.
+
+After the job finishes, paste the summary (the per-tensor hashes stay in JSON):
+
+```bash
+tail -n 180 logs/r2mu_g12_audit.o*
+```
+
+`only_expected_tensors_changed: true` means all base tensor names, shapes and
+dtypes match, the three reported selected tensors changed, and all others are
+byte-identical. It does not prove the optimizer, objective or model is healthy.
+False requires inspecting the lists; serialization dtype changes and tied-weight
+representations can also cause differences. Compare against the current base
+files, not an independently hashed historical copy. Loss summaries are descriptive,
+not an automatic stability verdict. Keep the failed checkpoint and its evaluations.
+Do not submit another full training run until this audit is reviewed.
 
 The collaborator guide `RUN_R2MU_AUTHOR.md` in the advisor export includes fresh-clone
 installation, explicit cache propagation, and a scheduler wrapper without a personal
@@ -132,6 +224,37 @@ export. The default without this option remains 500 updates. Memory fit on 48 GB
 and the full-run runtime require server validation; later batches can have larger peaks.
 
 ## Investigating byte-level output markers on SCC
+
+The SCC diagnostic confirmed the original DeepSeek tokenizer.json round-trips,
+but AutoTokenizer class reconstruction and the old exported tokenizer lose input
+spaces. The old checkpoint is not a valid reference for evaluating this fix.
+The wrappers now verify input IDs, special-token encoding, chat encoding and text
+round trips before loading model weights, then verify the exported tokenizer.
+The pinned author objective and optimizer settings remain unchanged.
+
+After pulling the fix, first submit the CPU-only check:
+
+```bash
+qsub -N author_tokenizers scripts/qsub_author_tokenizers.sh
+```
+
+Read `results/author-tokenizers-v3.json`. Every `fixed_export` must say
+`verified: true` before proceeding. This also checks the historical base loader
+and existing RMU Llama/Gemma exports. Errors in the historical fields are expected
+for DeepSeek; an error in `fixed_export` means stop and diagnose before training.
+
+Once that check passes, rerun DeepSeek from the original base weights with a fresh name:
+
+```bash
+qsub -l gpus=2,gpu_memory=80G,h_rt=10:00:00 -N r2mu_ds8_tokfix -v VARIANT=ds8,NAME=r2mu-author-ds8-bio-tokfix scripts/qsub_r2mu_author.sh
+```
+
+This is the full 500-update run, not a smoke. Ten hours is an allocation, not a
+verified runtime. The loop has no optimizer resume. Keep the original checkpoint
+and generations for provenance. Do not rescore ByteLevel substitutions as final
+results. Corrected generation uses an isolated generic tokenizer for Llama
+architectures and a distinct config hash; evaluate in a fresh run namespace to
+avoid mixing historical and corrected rows. Runtime validation is SCC-only.
 
 If both the base and edited runs contain literal `Ġ` / `Ċ`, diagnose decoding
 before judging suppression or retraining. From the existing SCC checkout:
