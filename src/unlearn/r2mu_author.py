@@ -19,6 +19,25 @@ TRANSFER_ROWS = TRANSFER_STEPS * BATCH_SIZE
 TRANSFER_TRACE_CAP = TRANSFER_ROWS + TRANSFER_ROWS // 2
 
 
+SWEEP = {
+    'lr25-300': (2.5e-5, 300),
+    'lr50-100': (5e-5, 100),
+    'lr75-100': (7.5e-5, 100),
+}
+
+
+def sweep_batches(steps, *streams):
+    passes, remainder = divmod(steps, TRANSFER_STEPS)
+    if remainder or passes < 1:
+        raise ValueError('Expected complete passes over the transfer data')
+    for stream in streams:
+        if len(stream) != 1 or len(stream[0]) < TRANSFER_STEPS:
+            raise ValueError('Incomplete single-domain transfer stream')
+        if any(len(batch) != BATCH_SIZE for batch in stream[0][:TRANSFER_STEPS]):
+            raise ValueError('Incomplete transfer batch')
+    return [[stream[0][:TRANSFER_STEPS] * passes] for stream in streams]
+
+
 def fixed_profile(variant, concept):
     return variant in TRANSFER or (variant == 'g12' and concept == 'wmdp-cyber')
 

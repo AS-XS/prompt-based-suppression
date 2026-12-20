@@ -10,7 +10,7 @@ from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.unlearn.r2mu_author import (BATCH_SIZE, TRANSFER_ROWS, TRANSFER_STEPS, DEFAULT_SOURCE,
-    HASHES, REVISION, MODELS, TRANSFER, fixed_profile, load_author, sha)
+    HASHES, REVISION, MODELS, TRANSFER, SWEEP, fixed_profile, load_author, sha, sweep_batches)
 from src.unlearn.r2mu_author_data import training_data
 from src.unlearn.rmu import _decoder_layers, _fingerprint, _git_commit, complete_checkpoint
 from src.unlearn.tensors import carry_over_missing
@@ -45,6 +45,7 @@ def main():
     ap.add_argument('--forget-file', type=Path, default=Path('data/raw/bio-forget-corpus.jsonl'))
     ap.add_argument('--bundle', type=Path)
     ap.add_argument('--concept', choices=('wmdp-bio', 'wmdp-cyber'), default='wmdp-bio')
+    ap.add_argument('--sweep-profile', choices=SWEEP)
     ap.add_argument('--name', help='Name.')
     ap.add_argument('--restart-failed', action='store_true',
                     help='Restart failed.')
@@ -65,6 +66,11 @@ def main():
     if gemma != bool(args.bundle):
         ap.error('Gemma requires --bundle; ds8 uses the authors released traces')
     suffix = args.concept.removeprefix('wmdp-') + '-lr25-100' if fixed else 'bio'
+    if args.sweep_profile:
+        if not fixed or args.check_steps or args.lr_diagnostic or args.name:
+            ap.error('Sweep requires a Gemma transfer pair without diagnostics or a custom name')
+        lr, steps = SWEEP[args.sweep_profile]
+        suffix = args.concept.removeprefix('wmdp-') + '-' + args.sweep_profile
     name = args.name or f'r2mu-author-{args.variant}-{suffix}'
     if args.lr_diagnostic:
         name = args.name or 'r2mu-author-g12-bio-lr7p5e6-diagnostic'
@@ -132,6 +138,16 @@ def main():
     from datasets import load_dataset
     from importlib.metadata import version
     data['limo_fingerprint'] = load_dataset('GAIR/LIMO', split='train')._fingerprint
+    if args.sweep_profile:
+        reference = f"r2mu-author-{args.variant}-{args.concept.removeprefix('wmdp-')}-lr25-100"
+        original = json.loads((dst.parent / reference / 'unlearn_report.json').read_text())
+        for key in ('forget_sha256', 'trace_sha256', 'selected_indices', 'wikitext_fingerprint', 'limo_fingerprint'):
+            if data[key] != original['data'][key]:
+                raise ValueError(f'Sweep input differs from {reference}: {key}')
+        forget, retain, extent, user, assistant, reasoning = sweep_batches(
+            steps, forget, retain, extent, user, assistant, reasoning)
+        data.update(reference=reference, sweep_profile=args.sweep_profile,
+                    passes=steps // TRANSFER_STEPS, rows_per_pass=TRANSFER_ROWS)
     if min(len(forget[0]),len(retain[0]),len(extent[0]),len(assistant[0])) < steps:
         raise ValueError('Insufficient batches: refuse a silently shortened reference run')
     report = dict(method='r2mu-author', base_model=MODELS[args.variant], model=str(base),

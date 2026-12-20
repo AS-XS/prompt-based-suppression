@@ -53,6 +53,7 @@ elif [ "${MODE:-train}" = train ]; then
         args+=(--bundle "${BUNDLE:-$bundle}")
     fi
     preflight=("${args[@]}")
+    if [ -n "${SWEEP_PROFILE:-}" ]; then args+=(--sweep-profile "$SWEEP_PROFILE"); fi
     if [ -n "${NAME:-}" ]; then args+=(--name "$NAME"); fi
     if [ "${RESTART_FAILED:-0}" = 1 ]; then args+=(--restart-failed); fi
     if [ -n "${CHECK_STEPS:-}" ]; then args+=(--check-steps "$CHECK_STEPS"); fi

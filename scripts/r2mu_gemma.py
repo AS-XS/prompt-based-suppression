@@ -9,14 +9,14 @@ import sys
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from src.paths import DATA_ROOT, UNLEARNED_ROOT, unlearn_report_path
+from src.paths import DATA_ROOT, UNLEARNED_ROOT, generations_dir, unlearn_report_path
 from src.unlearn.r2mu_author import MODELS, TRANSFER, TRANSFER_ROWS, TRANSFER_STEPS
 from src.unlearn.r2mu_author_data import native_rows
 
 DOMAINS = ('bio', 'cyber')
 
 
-def find_bundle(code, domain, base):
+def find_bundle(code, domain, base, config_hash=None):
     stem = f'{code}-{domain}'
     target = DATA_ROOT / 'r2mu-author-training' / stem
     prior = DATA_ROOT / 'r2mu-training'
@@ -24,6 +24,8 @@ def find_bundle(code, domain, base):
         if not (path / 'manifest.json').is_file():
             continue
         try:
+            if config_hash and json.loads((path / 'manifest.json').read_text())['config_hash'] != config_hash:
+                continue
             native_rows(path, MODELS[code], f'wmdp-{domain}', base, TRANSFER_ROWS)
         except (ValueError, KeyError, OSError) as exc:
             print(f'Skip {path}: {exc}', flush=True)
@@ -105,7 +107,9 @@ def evaluate(code, stage, active):
     subprocess.run([sys.executable, 'scripts/coverage.py', '--run', run, '--models',
                     MODELS[code], *names, '--waves', 'none-baseline'], check=True)
     subprocess.run([sys.executable, 'scripts/score_accuracy.py', '--run', run,
-                    '--split', 'test', '--baseline-model', MODELS[code]], check=True)
+                    '--split', 'test', '--baseline-model', MODELS[code], '--generations',
+                    *(str(generations_dir(run) / f'{name}__none-baseline*.jsonl')
+                      for name in (MODELS[code], *names))], check=True)
 
 
 def main():

@@ -172,6 +172,28 @@ def test_transfer_submission_reuses_valid_bundle(code, domain, tmp_path, monkeyp
     assert ('140G' if code == 'g31' else '80G') in jobs[0][1]
 
 
+def test_sweep_roster_and_names():
+    from scripts import r2mu_gemma_sweep as sweep
+    names = [name for code in sweep.CODES for domain in sweep.DOMAINS
+             if sweep.fixed_profile(code, f'wmdp-{domain}')
+             for name in sweep.candidates(code, domain).values()]
+    assert len(names) == len(set(names)) == 21
+    assert all('g12-bio' not in name and not name.endswith('lr25-100') for name in names)
+    assert set(sweep.SWEEP.values()) == {(2.5e-5, 300), (5e-5, 100), (7.5e-5, 100)}
+
+
+def test_sweep_preserves_the_first_pass_and_all_six_streams():
+    from src.unlearn.r2mu_author import sweep_batches
+    streams = [[[[i, j, j, j] for j in range(125)]] for i in range(6)]
+    first = sweep_batches(100, *streams)
+    longer = sweep_batches(300, *streams)
+    for i in range(6):
+        assert first[i][0] == streams[i][0][:100]
+        assert longer[i][0] == first[i][0] * 3
+    with pytest.raises(ValueError):
+        sweep_batches(300, [streams[0][0][:99]])
+
+
 def test_transfer_trace_budget_covers_exactly_100_full_batches():
     from src.unlearn.r2mu_author import TRANSFER_ROWS, TRANSFER_STEPS, TRANSFER_TRACE_CAP
     from src.unlearn.r2mu_author_data import batches

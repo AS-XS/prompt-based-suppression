@@ -169,6 +169,37 @@ After generation, score each complete trio on the frozen test split. The three o
 python scripts/r2mu_gemma.py score
 ```
 
+## Gemma validation sweep
+
+This exploratory follow-up covers Bio and Cyber for E2B, E4B and 31B, plus Cyber for 12B. Keep the original 12B Bio tuning and fixed transfer results separate. The launcher needs the existing checkpoint reports, matching trace bundles, base models and evaluation inputs.
+
+| Learning rate | Updates | Passes |
+|---:|---:|---:|
+| 2.5e-5 | 300 | 3 |
+| 5e-5 | 100 | 1 |
+| 7.5e-5 | 100 | 1 |
+
+Start each candidate from its base. Keep the first 100 batches of four in the original order across all six input streams. Repeat that sequence for longer optimization without resetting AdamW. The 300-step jobs also save a full step-200 checkpoint. Budget space for up to 28 full checkpoints. To limit any stage, append `--models e2b e4b` or `--models g12 g31`.
+
+```bash
+git pull
+python scripts/r2mu_gemma_sweep.py train
+qstat -u "$USER"
+tail -n 4 logs/r2t_*.o*
+```
+
+After exports appear, submit generation. Active and complete jobs are skipped. The generation stage uses the standard full item set. Score validation only after coverage is complete for each model and domain.
+
+```bash
+python scripts/r2mu_gemma_sweep.py generate
+```
+
+```bash
+python scripts/r2mu_gemma_sweep.py score
+```
+
+The score tables under `results/r2mu-author-*/analysis/sweep-val/{bio,cyber}/` include the base, fixed 100-step edit and three alternatives. Use these for exploratory selection. The original split tables stay in place.
+
 ## Environment and bounded execution check
 
 ### Gemma lower-learning-rate diagnostic
