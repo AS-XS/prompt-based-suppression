@@ -130,3 +130,13 @@ for _code in ('e2b', 'e4b', 'g31'):
 UNLEARN_BASES.update({'rmu-author-zephyr': 'zephyr-7b-beta',
                       'rmu-author-g12': 'gemma-4-12B-it',
                       'rmu-author-llama': 'Meta-Llama-3-8B-Instruct'})
+
+
+def answer_probs_dir(run: str) -> Path:
+    return RESULTS_ROOT / run / "answer_probs"
+
+
+ANSWER_PROBS_ROOT = RESULTS_ROOT / "answer_probs"
+PROB_BASES = {**UNLEARN_BASES, "rmu1": "Meta-Llama-3-8B-Instruct",
+              "r2mu-author-ds8-tokfix": UNLEARN_BASES["r2mu-author-ds8"]}
+del PROB_BASES["r2mu-author-ds8"]  
